@@ -23,7 +23,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:
 .shot #cv{width:1920px;min-width:0;border-radius:0;box-shadow:none}
 .shot #ui,.shot #hd{display:none}
 #ui{display:flex;flex-direction:column;gap:14px;font-size:13px}
-.row{display:flex;gap:12px;align-items:center}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row input[type=range]{min-width:160px}
 button{background:#F51627;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
 button.sec{background:#2a2a2a}
 button.ghost{background:none;border:1px dashed #444;color:#bbb}
@@ -32,6 +33,9 @@ input[type=range]{flex:1;accent-color:#F51627}
 .t{font-variant-numeric:tabular-nums;color:#9a9a9a;width:60px;text-align:right}
 select{background:#1d1d1d;border:1px solid #333;border-radius:8px;color:#fff;padding:9px 10px;font:inherit;font-size:14px}
 #st{color:#9a9a9a;min-height:18px}
+.modos{display:inline-flex;align-self:flex-start;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:4px;gap:4px}
+.modos button{background:none;color:#aaa;padding:8px 16px;font-size:14px}
+.modos button.on{background:#F51627;color:#fff}
 label.som{display:flex;align-items:center;gap:6px;color:#ccc;font-size:14px;cursor:pointer;white-space:nowrap}
 label.som input{accent-color:#F51627;width:16px;height:16px}
 #livros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -53,22 +57,29 @@ label.som input{accent-color:#F51627;width:16px;height:16px}
 <body>
 <header id="hd">
   <svg viewBox="0 0 167 158" width="30" height="28" aria-hidden="true"><g fill="#EC1627"><path d="M84.305,42.153c0-23.28-18.872-42.152-42.152-42.152c-0.239,0-0.476,0.005-0.713,0.009V0.001H0V41.44h0.009C0.005,41.678,0,41.915,0,42.153c0,23.28,18.873,42.152,42.153,42.152S84.305,65.433,84.305,42.153"/><path d="M124.675,84.305c23.28,0,42.152-18.872,42.152-42.152c0-0.239-0.005-0.476-0.009-0.713h0.009V0h-41.439v0.009C125.15,0.005,124.913,0,124.675,0c-23.28,0-42.152,18.873-42.152,42.153S101.395,84.305,124.675,84.305"/><path d="M41.52,115.243c0,23.28,18.872,42.152,42.152,42.152c0.239,0,0.476-0.005,0.713-0.009v0.009h41.44v-41.439h-0.009c0.004-0.238,0.009-0.475,0.009-0.713c0-23.28-18.873-42.152-42.153-42.152S41.52,91.963,41.52,115.243"/></g></svg>
-  <div style="flex:1"><b>Encerramento de aula · Preparatório TEME</b><span>Preencha de 1 a 3 livros com os capítulos (um por linha). A capa é opcional. Confira a prévia e clique em Exportar MP4. Funciona no Chrome ou no Edge, no computador.</span></div>
+  <div style="flex:1"><b>Encerramento de aula · Preparatório TEME</b><span>Escolha "Com capítulos" (de 1 a 3 livros, capa opcional) ou "Só a logo". Confira a prévia e clique em Exportar MP4. Funciona no Chrome ou no Edge, no computador.</span></div>
   <a href="./" class="voltar">← Menu</a>
 </header>
 <canvas id="cv" width="1920" height="1080"></canvas>
 <div id="ui">
+  <div class="modos" role="tablist">
+    <button data-modo="caps" class="on">Com capítulos</button>
+    <button data-modo="logo">Só a logo</button>
+  </div>
   <div class="row">
     <button id="play">▶ Reproduzir</button>
     <input type="range" id="scrub" min="0" max="10" step="0.01" value="0">
     <span class="t" id="tt">0.00 s</span>
-    <select id="dur" title="Duração do vídeo"><option value="8">8 s</option><option value="10" selected>10 s</option><option value="12">12 s</option><option value="15">15 s</option></select>
+    <select id="dur" title="Duração do vídeo"></select>
     <label class="som"><input type="checkbox" id="som" checked> Som</label>
     <button id="rec" class="sec">⬇ Exportar MP4</button>
   </div>
   <div id="st"></div>
-  <div id="livros"></div>
-  <div class="row"><button id="add" class="ghost">+ Adicionar livro</button><span class="dica">Até 3 livros. Capa em JPG ou PNG, de preferência em pé (formato de livro).</span></div>
+  <div id="edLivros">
+    <div id="livros"></div>
+    <div class="row" style="margin-top:14px"><button id="add" class="ghost">+ Adicionar livro</button><span class="dica">Até 3 livros. Capa em JPG ou PNG, de preferência em pé (formato de livro).</span></div>
+  </div>
+  <div id="edLogo" class="dica" style="display:none;font-size:14px">Versão só com a logo da Grupo Talks se montando no centro, com os retângulos ao fundo. Não há nada para preencher: escolha a duração e exporte.</div>
 </div>
 
 <script src="assets/motor.js"></script>
@@ -81,6 +92,8 @@ const q = new URLSearchParams(location.search);
 if (q.has('shot')) document.documentElement.classList.add('shot');
 const font = (w, px, ls = 0) => { ctx.font = `${w} ${px}px LG`; ctx.letterSpacing = ls + 'px'; };
 let DUR = 10;
+let MODO = q.get('modo') === 'logo' ? 'logo' : 'caps';   /* caps = com capítulos; logo = só a logo */
+const DURS = { caps: [[8], [10, true], [12], [15]], logo: [[4], [5, true], [6], [8]] };
 
 /* ---------- livros (estado) ---------- */
 let LIVROS = [
@@ -194,7 +207,35 @@ function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.letterSpacing = '0px'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#040405'; ctx.fillRect(0, 0, W, H);
   fundo(t);
+  if (MODO === 'logo') logoFinal(t); else capitulos(t);
+  const f = eInOut(prog(t, DUR - .5, DUR));
+  if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#040405'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  $('scrub').value = t; $('tt').textContent = t.toFixed(2) + ' s';
+}
 
+/* versão só com a logo: pétalas entram uma a uma, o nome se revela, aproximação lenta até o fim */
+function logoFinal(t) {
+  const gk = eOut(prog(t, .2, 1.4));
+  if (gk > 0) {
+    const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 700);
+    g.addColorStop(0, `rgba(245,22,39,${.16 * gk})`); g.addColorStop(1, 'rgba(245,22,39,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  const s = 1.7 * (1 + .035 * eInOut(prog(t, .3, DUR))), w = Motor.LOGO_W * s, h = Motor.LOGO_H * s;
+  ctx.save(); ctx.translate(W / 2 - w / 2, H / 2 - h / 2); ctx.scale(s, s);
+  ctx.fillStyle = '#EC1627';
+  Motor.PETALS.forEach((p, i) => {
+    const k = prog(t, .3 + i * .16, .8 + i * .16); if (k <= 0) return;
+    const [cx, cy] = Motor.PETAL_C[i];
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((1 - eOut(k)) * (i === 1 ? 40 : -40) * Math.PI / 180);
+    const sc = eBack(k); ctx.scale(sc, sc); ctx.translate(-cx, -cy); ctx.fill(p); ctx.restore();
+  });
+  const ww = 380 * eOut(prog(t, 1.0, 1.75));
+  if (ww > 0) { ctx.save(); ctx.beginPath(); ctx.rect(200, -10, ww, 190); ctx.clip(); ctx.fillStyle = '#fff'; ctx.fill(Motor.WORD); ctx.restore(); }
+  ctx.restore();
+}
+
+function capitulos(t) {
   /* título */
   const hk = eOut(prog(t, .3, 1.0));
   if (hk > 0) {
@@ -249,10 +290,6 @@ function render(t) {
   /* logo */
   const lg = eOut(prog(t, 1.4, 2.1));
   if (lg > 0) { ctx.save(); ctx.globalAlpha = lg; Motor.drawLogo(ctx, W / 2, 920 + (1 - lg) * 30, 92); ctx.restore(); }
-
-  const f = eInOut(prog(t, DUR - .5, DUR));
-  if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#040405'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-  $('scrub').value = t; $('tt').textContent = t.toFixed(2) + ' s';
 }
 
 /* ---------- trilha sonora (sintetizada, segue os cards montados) ----------
@@ -261,7 +298,19 @@ function render(t) {
    cada livro   "toc" quando o card pousa, folha virando quando tem capa, clique leve a cada capítulo
    1.45         assinatura da marca (Ré, Fá#, Lá) quando a logo aparece                 */
 const NT = Motor.NOTA;
+/* só a logo: as três notas da marca, uma por pétala, e o acorde resolvendo quando o nome aparece */
+function trilhaLogo(S, dur) {
+  S.pad(0, dur, [NT('D3'), NT('A3'), NT('D4'), NT('F#4')], { g: .04, corte: 1000, atk: 1, rel: .8 });
+  S.sub(0, dur, NT('D2'), { g: .05 });
+  [['D5', .32, -.35], ['F#5', .48, .35], ['A5', .64, 0]].forEach(([n, t, p]) => {
+    S.sino(t, NT(n), { g: .2, dur: 1.8, pan: p }); S.pluck(t, NT(n) / 2, { g: .08, dur: .4, pan: p });
+  });
+  S.whoosh(.9, .85, 500, 3200, { g: .08, send: .4 });
+  S.sino(1.3, NT('D6'), { g: .1, dur: 2.4, send: .7 });
+  S.pad(1.2, dur, [NT('D4'), NT('A4'), NT('F#5')], { g: .018, corte: 2500, atk: .8, rel: .8, send: .7 });
+}
 function montarTrilha(S, dur) {
+  if (MODO === 'logo') return trilhaLogo(S, dur);
   S.pad(0, dur, [NT('D3'), NT('A3'), NT('D4'), NT('E4')], { g: .04, corte: 900, atk: 1.4, rel: .8 });
   S.sub(0, dur, NT('D2'), { g: .05 });
   S.whoosh(.2, .7, 400, 3000, { g: .1 });
@@ -278,7 +327,7 @@ function montarTrilha(S, dur) {
 let trilhaCache = { chave: null, p: null };
 function trilha() {
   if (!$('som').checked) return Promise.resolve(null);
-  const chave = DUR + '|' + CARDS.map((c) => (c.l.capa ? 'c' : '') + c.caps.length).join(',');
+  const chave = MODO + '|' + DUR + '|' + CARDS.map((c) => (c.l.capa ? 'c' : '') + c.caps.length).join(',');
   if (trilhaCache.chave !== chave) trilhaCache = { chave, p: Motor.criarTrilha(DUR, montarTrilha) };
   return trilhaCache.p;
 }
@@ -289,7 +338,18 @@ const player = Motor.criarPlayer({ render, dur: () => DUR, trilha, onEstado: (on
 player.T = q.has('t') ? parseFloat(q.get('t')) : 5;
 $('play').onclick = () => player.tocando ? player.parar() : player.tocar();
 $('scrub').oninput = (e) => { player.parar(); player.T = +e.target.value; render(player.T); };
-$('dur').onchange = (e) => { player.parar(); DUR = +e.target.value; $('scrub').max = DUR; player.T = Math.min(player.T, DUR); render(player.T); };
+$('dur').onchange = (e) => { player.parar(); DUR = +e.target.value; $('scrub').max = DUR; player.T = Math.min(player.T, DUR); render(player.T); prepararSom(); };
+function setModo(m) {
+  player.parar(); MODO = m;
+  document.querySelectorAll('.modos button').forEach((b) => b.classList.toggle('on', b.dataset.modo === m));
+  $('dur').innerHTML = DURS[m].map(([s, pad]) => `<option value="${s}"${pad ? ' selected' : ''}>${s} s</option>`).join('');
+  DUR = +$('dur').value; $('scrub').max = DUR;
+  $('edLivros').style.display = m === 'logo' ? 'none' : '';
+  $('edLogo').style.display = m === 'logo' ? '' : 'none';
+  const u = new URL(location.href); if (m === 'logo') u.searchParams.set('modo', 'logo'); else u.searchParams.delete('modo'); history.replaceState(null, '', u);
+  player.T = m === 'logo' ? 3 : 5; render(player.T); prepararSom();
+}
+document.querySelectorAll('.modos button').forEach((b) => { b.onclick = () => setModo(b.dataset.modo); });
 $('som').onchange = () => { if (player.tocando) { player.parar(); player.tocar(); } };
 let preparo = 0;   /* refaz a trilha em segundo plano depois que a pessoa para de editar */
 const prepararSom = () => { clearTimeout(preparo); preparo = setTimeout(() => trilha(), 700); };
@@ -301,7 +361,7 @@ window.setLivros = (arr) => { LIVROS = arr; editor(); atualizar(); };
 async function exportar({ baixar = true } = {}) {
   if (busy) return; player.parar();
   const base = LIVROS.map((l) => Motor.slug(l.nome)).filter(Boolean)[0] || 'capitulos';
-  const nome = `encerramento-teme-${base.slice(0, 50)}.mp4`;
+  const nome = MODO === 'logo' ? `encerramento-grupo-talks-${DUR}s.mp4` : `encerramento-teme-${base.slice(0, 50)}.mp4`;
   busy = true; $('rec').disabled = true;
   try {
     $('st').textContent = 'Preparando o som…';
@@ -317,7 +377,7 @@ $('rec').onclick = () => exportar();
 window.exportar = exportar;
 
 Promise.all([document.fonts.load('900 84px LG'), document.fonts.load('500 28px LG')]).then(() => {
-  editor(); layout(); render(player.T); trilha();
+  editor(); layout(); setModo(MODO); if (q.has('t')) { player.T = parseFloat(q.get('t')); render(player.T); }
 });
 </script>
 </body>
