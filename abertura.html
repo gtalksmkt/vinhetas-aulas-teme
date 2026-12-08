@@ -31,6 +31,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:
 #ui input[type=range]{flex:1;padding:0;accent-color:#F51627}
 #ui .t{font-variant-numeric:tabular-nums;color:#9a9a9a;width:60px;text-align:right}
 #st{grid-column:1/-1;color:#9a9a9a;min-height:18px}
+#ui label.som{flex-direction:row;align-items:center;gap:6px;color:#ccc;font-size:14px;cursor:pointer;white-space:nowrap}
+#ui label.som input{accent-color:#F51627;width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -47,11 +49,13 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:
     <button id="play">▶ Reproduzir</button>
     <input type="range" id="scrub" min="0" max="7.5" step="0.01" value="0">
     <span class="t" id="tt">0.00 s</span>
+    <label class="som"><input type="checkbox" id="som" checked> Som</label>
     <button id="rec" class="sec">⬇ Exportar MP4</button>
   </div>
   <div id="st"></div>
 </div>
 
+<script src="assets/motor.js"></script>
 <script>
 const W = 1920, H = 1080, FPS = 30, DUR = 7.5;
 const $ = (id) => document.getElementById(id);
@@ -217,87 +221,73 @@ function render(t) {
   $('scrub').value = t; $('tt').textContent = t.toFixed(2) + ' s';
 }
 
-/* ---------- player ---------- */
-let T = q.has('t') ? parseFloat(q.get('t')) : 0, playing = false, t0 = 0, busy = false;
-const stop = () => { playing = false; $('play').textContent = '▶ Reproduzir'; };
-function loop(now) {
-  if (!playing) return;
-  T = (now - t0) / 1000;
-  if (T >= DUR) { T = DUR; stop(); }
-  render(T); if (playing) requestAnimationFrame(loop);
+/* ---------- trilha sonora (sintetizada, sincronizada com a linha do tempo acima) ----------
+   0.16 / 0.32 / 0.48  três sinos ascendentes (Ré, Fá#, Lá), um para cada pétala: a assinatura da marca
+   1.35                o nome "grupo talks" resolve o acorde (Ré maior), com pad e sub
+   2.35–3.10           riser de ar até o círculo vermelho, impacto grave quando cobre a tela
+   3.20–fim            base quente; cliques leves a cada palavra do título; sino quando entra o tracinho */
+const NT = Motor.NOTA;
+function montarTrilha(S, dur) {
+  const nW = L ? L.words.length : 6, after = 4.3 + nW * .045;
+  [['D5', .16, -.35], ['F#5', .32, .35], ['A5', .48, 0]].forEach(([n, t, p]) => {
+    S.sino(t, NT(n), { g: .2, dur: 1.8, pan: p }); S.pluck(t, NT(n) / 2, { g: .08, dur: .4, pan: p });
+  });
+  S.whoosh(.9, .9, 500, 3200, { g: .07, send: .4 });
+  S.sino(1.35, NT('D6'), { g: .09, dur: 2.2, send: .7 });
+  S.pad(1.2, 3.0, [NT('D3'), NT('A3'), NT('D4'), NT('F#4')], { g: .05, corte: 1600, atk: .4, rel: .9 });
+  S.sub(1.2, 3.0, NT('D2'), { g: .07 });
+  S.whoosh(2.35, .75, 250, 7000, { g: .22, send: .35, pico: .9 });
+  S.impacto(3.08, { g: .75 });
+  S.sino(3.1, NT('D4'), { g: .1, dur: 2.5, send: .6 });
+  S.whoosh(3.1, .75, 5000, 350, { g: .08, pico: .2 });
+  S.pad(3.2, dur, [NT('D3'), NT('A3'), NT('E4'), NT('F#4')], { g: .045, corte: 1100, atk: 1.2, rel: .6 });
+  S.sub(3.2, dur, NT('D2'), { g: .06 });
+  for (let i = 0; i < nW; i++) S.clique(3.92 + i * .045, { g: .05, f: 4200, send: .05, pan: -.3 + .6 * (i / Math.max(1, nW - 1)) });
+  S.sino(after + .05, NT('A5'), { g: .11, dur: 1.6, send: .5 });
+  S.sino(after + .32, NT('D6'), { g: .06, dur: 1.8, send: .6 });
 }
-function play() { if (T >= DUR) T = 0; t0 = performance.now() - T * 1000; playing = true; $('play').textContent = '❚❚ Pausar'; requestAnimationFrame(loop); }
-$('play').onclick = () => playing ? stop() : play();
-$('scrub').oninput = (e) => { stop(); T = +e.target.value; render(T); };
-Object.keys(fields).forEach((id) => $(id).addEventListener('input', () => { layout(); render(T); }));
-window.renderAt = (t) => { stop(); T = t; render(t); };
+let trilhaCache = { chave: null, p: null };
+function trilha() {
+  if (!$('som').checked) return Promise.resolve(null);
+  const chave = (L ? L.words.length : 0) + '|' + DUR;
+  if (trilhaCache.chave !== chave) trilhaCache = { chave, p: Motor.criarTrilha(DUR, montarTrilha) };
+  return trilhaCache.p;
+}
 
-/* ---------- exportação quadro a quadro: WebCodecs H.264 + MP4 montado aqui (sem áudio) ---------- */
-const enc = new TextEncoder();
-const u8 = (...v) => new Uint8Array(v), u16 = (v) => u8(v >> 8 & 255, v & 255), u32 = (v) => u8(v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255), zeros = (n) => new Uint8Array(n);
-function cat(parts) { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; }
-const box = (type, ...parts) => { const body = cat(parts.flat()); return cat([u32(body.length + 8), enc.encode(type), body]); };
-const full = (type, ver, flags, ...parts) => box(type, u8(ver, flags >> 16 & 255, flags >> 8 & 255, flags & 255), ...parts);
-const MATRIX = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(u32);
-function muxMP4(v) {
-  const n = v.chunks.length, durTs = n * 1000, movieDur = Math.round(durTs / 30);
-  const avc1 = box('avc1', zeros(6), u16(1), zeros(16), u16(W), u16(H), u32(0x00480000), u32(0x00480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xFFFF), box('avcC', v.avcC));
-  const ftyp = box('ftyp', enc.encode('isom'), u32(0x200), enc.encode('isomiso2avc1mp41'));
-  const moov = (offs) => box('moov', full('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(movieDur), u32(0x00010000), u16(0x0100), zeros(10), MATRIX, zeros(24), u32(2)),
-    box('trak', full('tkhd', 0, 3, u32(0), u32(0), u32(1), u32(0), u32(movieDur), zeros(8), u16(0), u16(0), u16(0), u16(0), MATRIX, u32(W * 65536), u32(H * 65536)),
-      box('mdia', full('mdhd', 0, 0, u32(0), u32(0), u32(30000), u32(durTs), u16(0x55C4), u16(0)),
-        full('hdlr', 0, 0, u32(0), enc.encode('vide'), zeros(12), enc.encode('VideoHandler\0')),
-        box('minf', full('vmhd', 0, 1, zeros(8)), box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))),
-          box('stbl', full('stsd', 0, 0, u32(1), avc1), full('stts', 0, 0, u32(1), u32(n), u32(1000)),
-            full('stss', 0, 0, u32(v.keys.length), v.keys.map((i) => u32(i + 1))),
-            full('stsc', 0, 0, u32(1), u32(1), u32(1), u32(1)), full('stsz', 0, 0, u32(0), u32(n), v.chunks.map((c) => u32(c.length))),
-            full('stco', 0, 0, u32(n), offs.map(u32)))))));
-  const size = moov(v.chunks.map(() => 0)).length;
-  const offs = []; let pos = ftyp.length + size + 8;
-  for (const c of v.chunks) { offs.push(pos); pos += c.length; }
-  return new Blob([ftyp, moov(offs), u32(pos - ftyp.length - size), enc.encode('mdat'), ...v.chunks], { type: 'video/mp4' });
-}
-const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/* ---------- player ---------- */
+let busy = false;
+const player = Motor.criarPlayer({ render, dur: () => DUR, trilha, onEstado: (on) => { $('play').textContent = on ? '❚❚ Pausar' : '▶ Reproduzir'; } });
+player.T = q.has('t') ? parseFloat(q.get('t')) : 6;
+$('play').onclick = () => player.tocando ? player.parar() : player.tocar();
+$('scrub').oninput = (e) => { player.parar(); player.T = +e.target.value; render(player.T); };
+$('som').onchange = () => { if (player.tocando) { player.parar(); player.tocar(); } };
+let preparo = 0;   /* refaz a trilha em segundo plano depois que a pessoa para de digitar */
+const prepararSom = () => { clearTimeout(preparo); preparo = setTimeout(() => trilha(), 700); };
+Object.keys(fields).forEach((id) => $(id).addEventListener('input', () => { layout(); if (!player.tocando) render(player.T); prepararSom(); }));
+window.renderAt = (t) => { player.parar(); player.T = t; render(t); };
+
+/* ---------- exportação (motor comum: H.264 + AAC) ---------- */
 async function exportar({ baixar = true } = {}) {
-  if (busy) return; stop();
-  const nome = `vinheta-teme-${slug($('iTitulo').value).slice(0, 60) || 'aula'}.mp4`;
+  if (busy) return; player.parar();
+  const nome = `vinheta-teme-${Motor.slug($('iTitulo').value).slice(0, 60) || 'aula'}.mp4`;
   const st = $('st');
-  if (!('VideoEncoder' in window)) { st.textContent = 'Este navegador não exporta vídeo. Abra no Google Chrome ou no Microsoft Edge, no computador.'; return st.textContent; }
   busy = true; $('rec').disabled = true;
   try {
-    let falha = null; const fail = (e) => { falha = falha || e; };
-    const v = { chunks: [], keys: [], avcC: null, ts: [] };
-    const ve = new VideoEncoder({ output: (ch, meta) => { if (!v.avcC && meta?.decoderConfig?.description) v.avcC = new Uint8Array(meta.decoderConfig.description); const b = new Uint8Array(ch.byteLength); ch.copyTo(b); if (ch.type === 'key') v.keys.push(v.chunks.length); v.chunks.push(b); v.ts.push(ch.timestamp); }, error: fail });
-    ve.configure({ codec: 'avc1.640032', width: W, height: H, bitrate: 12e6, framerate: FPS, avc: { format: 'avc' }, latencyMode: 'quality' });
-    const N = Math.round(DUR * FPS);
-    for (let i = 0; i < N && !falha; i++) {
-      render(i / FPS);
-      const fr = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-      ve.encode(fr, { keyFrame: i % 60 === 0 }); fr.close();
-      while (ve.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 2));
-      if (i % 10 === 0) { st.textContent = `Exportando ${nome}: quadro ${i + 1} de ${N}`; await new Promise((r) => setTimeout(r, 0)); }
-    }
-    await ve.flush(); ve.close(); if (falha) throw falha;
-    if (!v.avcC) throw new Error('o codificador não devolveu a configuração H.264');
-    if (v.ts.some((x, i) => i && x < v.ts[i - 1])) throw new Error('quadros fora de ordem (B-frames)');
-    const blob = muxMP4(v);
-    window.ultimoVideo = blob;
-    if (baixar) {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    }
-    st.textContent = `Pronto: ${nome} (${(blob.size / 1048576).toFixed(1)} MB) foi baixado para a sua pasta de Downloads.`;
-    T = 6; render(T);
-    return st.textContent;
-  } catch (e) { st.textContent = 'Erro: ' + e.message; console.error(e); return st.textContent; }
-  finally { busy = false; $('rec').disabled = false; }
+    st.textContent = 'Preparando o som…';
+    const audio = await trilha();
+    const { blob, comSom } = await Motor.gerarMP4({ canvas: cv, render, dur: DUR, audio, onFase: (s) => { st.textContent = s; }, onProgress: (i, n) => { st.textContent = `Exportando ${nome}: quadro ${i} de ${n}`; } });
+    window.ultimoVideo = blob; if (baixar) Motor.baixar(blob, nome);
+    st.textContent = `Pronto: ${nome} (${(blob.size / 1048576).toFixed(1)} MB${comSom ? ', com som' : audio ? ', sem som: este navegador não codifica áudio' : ', sem som'}) foi baixado para a sua pasta de Downloads.`;
+  } catch (e) { st.textContent = 'Erro: ' + e.message; console.error(e); }
+  finally { busy = false; $('rec').disabled = false; player.T = 6; render(6); }
+  return st.textContent;
 }
 $('rec').onclick = () => exportar();
 window.exportar = exportar;
 
 Promise.all([document.fonts.load('900 92px LG'), document.fonts.load('700 28px LG'), document.fonts.load('500 36px LG'),
   new Promise((r) => { EMERG.onload = r; EMERG.onerror = r; if (EMERG.complete) r(); })]).then(() => {
-  layout(); render(T); if (!q.has('t') && !q.has('shot')) setTimeout(play, 400);
+  layout(); render(player.T); trilha();
 });
 </script>
 </body>

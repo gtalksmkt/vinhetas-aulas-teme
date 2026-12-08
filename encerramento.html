@@ -32,6 +32,8 @@ input[type=range]{flex:1;accent-color:#F51627}
 .t{font-variant-numeric:tabular-nums;color:#9a9a9a;width:60px;text-align:right}
 select{background:#1d1d1d;border:1px solid #333;border-radius:8px;color:#fff;padding:9px 10px;font:inherit;font-size:14px}
 #st{color:#9a9a9a;min-height:18px}
+label.som{display:flex;align-items:center;gap:6px;color:#ccc;font-size:14px;cursor:pointer;white-space:nowrap}
+label.som input{accent-color:#F51627;width:16px;height:16px}
 #livros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .livro{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .livro .cab{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;font-size:14px}
@@ -61,6 +63,7 @@ select{background:#1d1d1d;border:1px solid #333;border-radius:8px;color:#fff;pad
     <input type="range" id="scrub" min="0" max="10" step="0.01" value="0">
     <span class="t" id="tt">0.00 s</span>
     <select id="dur" title="Duração do vídeo"><option value="8">8 s</option><option value="10" selected>10 s</option><option value="12">12 s</option><option value="15">15 s</option></select>
+    <label class="som"><input type="checkbox" id="som" checked> Som</label>
     <button id="rec" class="sec">⬇ Exportar MP4</button>
   </div>
   <div id="st"></div>
@@ -252,37 +255,69 @@ function render(t) {
   $('scrub').value = t; $('tt').textContent = t.toFixed(2) + ' s';
 }
 
+/* ---------- trilha sonora (sintetizada, segue os cards montados) ----------
+   fundo        pad grave e calmo o vídeo inteiro
+   0.20 / 0.75  ar subindo com o título "Capítulos" e sino com o tracinho
+   cada livro   "toc" quando o card pousa, folha virando quando tem capa, clique leve a cada capítulo
+   1.45         assinatura da marca (Ré, Fá#, Lá) quando a logo aparece                 */
+const NT = Motor.NOTA;
+function montarTrilha(S, dur) {
+  S.pad(0, dur, [NT('D3'), NT('A3'), NT('D4'), NT('E4')], { g: .04, corte: 900, atk: 1.4, rel: .8 });
+  S.sub(0, dur, NT('D2'), { g: .05 });
+  S.whoosh(.2, .7, 400, 3000, { g: .1 });
+  S.sino(.75, NT('A5'), { g: .08, dur: 1.4 });
+  CARDS.forEach((c, i) => {
+    const t0 = .8 + i * .22, pan = CARDS.length > 1 ? -.4 + .8 * i / (CARDS.length - 1) : 0;
+    S.toc(t0 + .12, { g: .32, pan });
+    if (c.l.capa) { S.folha(t0 + .2, { pan }); S.clique(t0 + .5, { g: .12, f: 3000, pan }); }
+    S.clique(t0 + .3, { g: .1, f: 3600, pan });
+    c.caps.forEach((_, j) => S.clique(t0 + .48 + j * .12, { g: .13, f: 3400 - j * 150, pan }));
+  });
+  [['D5', 1.45], ['F#5', 1.57], ['A5', 1.69]].forEach(([n, t]) => S.sino(t, NT(n), { g: .13, dur: 1.6 }));
+}
+let trilhaCache = { chave: null, p: null };
+function trilha() {
+  if (!$('som').checked) return Promise.resolve(null);
+  const chave = DUR + '|' + CARDS.map((c) => (c.l.capa ? 'c' : '') + c.caps.length).join(',');
+  if (trilhaCache.chave !== chave) trilhaCache = { chave, p: Motor.criarTrilha(DUR, montarTrilha) };
+  return trilhaCache.p;
+}
+
 /* ---------- player ---------- */
-let T = q.has('t') ? parseFloat(q.get('t')) : 0, playing = false, t0 = 0, busy = false;
-const stop = () => { playing = false; $('play').textContent = '▶ Reproduzir'; };
-function loop(now) { if (!playing) return; T = (now - t0) / 1000; if (T >= DUR) { T = DUR; stop(); } render(T); if (playing) requestAnimationFrame(loop); }
-function play() { if (T >= DUR) T = 0; t0 = performance.now() - T * 1000; playing = true; $('play').textContent = '❚❚ Pausar'; requestAnimationFrame(loop); }
-$('play').onclick = () => playing ? stop() : play();
-$('scrub').oninput = (e) => { stop(); T = +e.target.value; render(T); };
-$('dur').onchange = (e) => { DUR = +e.target.value; $('scrub').max = DUR; T = Math.min(T, DUR); render(T); };
-function atualizar() { layout(); if (!playing) { if (T < 3.5) T = 4; render(T); } }
-window.renderAt = (t) => { stop(); T = t; render(t); };
+let busy = false;
+const player = Motor.criarPlayer({ render, dur: () => DUR, trilha, onEstado: (on) => { $('play').textContent = on ? '❚❚ Pausar' : '▶ Reproduzir'; } });
+player.T = q.has('t') ? parseFloat(q.get('t')) : 5;
+$('play').onclick = () => player.tocando ? player.parar() : player.tocar();
+$('scrub').oninput = (e) => { player.parar(); player.T = +e.target.value; render(player.T); };
+$('dur').onchange = (e) => { player.parar(); DUR = +e.target.value; $('scrub').max = DUR; player.T = Math.min(player.T, DUR); render(player.T); };
+$('som').onchange = () => { if (player.tocando) { player.parar(); player.tocar(); } };
+let preparo = 0;   /* refaz a trilha em segundo plano depois que a pessoa para de editar */
+const prepararSom = () => { clearTimeout(preparo); preparo = setTimeout(() => trilha(), 700); };
+function atualizar() { layout(); if (!player.tocando) { if (player.T < 3.5) player.T = 4; render(player.T); } prepararSom(); }
+window.renderAt = (t) => { player.parar(); player.T = t; render(t); };
 window.LIVROS = () => LIVROS;
 window.setLivros = (arr) => { LIVROS = arr; editor(); atualizar(); };
 
 async function exportar({ baixar = true } = {}) {
-  if (busy) return; stop();
+  if (busy) return; player.parar();
   const base = LIVROS.map((l) => Motor.slug(l.nome)).filter(Boolean)[0] || 'capitulos';
   const nome = `encerramento-teme-${base.slice(0, 50)}.mp4`;
   busy = true; $('rec').disabled = true;
   try {
-    const blob = await Motor.gerarMP4({ canvas: cv, render, dur: DUR, onProgress: (i, n) => { $('st').textContent = `Exportando ${nome}: quadro ${i} de ${n}`; } });
+    $('st').textContent = 'Preparando o som…';
+    const audio = await trilha();
+    const { blob, comSom } = await Motor.gerarMP4({ canvas: cv, render, dur: DUR, audio, onFase: (s) => { $('st').textContent = s; }, onProgress: (i, n) => { $('st').textContent = `Exportando ${nome}: quadro ${i} de ${n}`; } });
     window.ultimoVideo = blob; if (baixar) Motor.baixar(blob, nome);
-    $('st').textContent = `Pronto: ${nome} (${(blob.size / 1048576).toFixed(1)} MB) foi baixado para a sua pasta de Downloads.`;
+    $('st').textContent = `Pronto: ${nome} (${(blob.size / 1048576).toFixed(1)} MB${comSom ? ', com som' : audio ? ', sem som: este navegador não codifica áudio' : ', sem som'}) foi baixado para a sua pasta de Downloads.`;
   } catch (e) { $('st').textContent = 'Erro: ' + e.message; console.error(e); }
-  finally { busy = false; $('rec').disabled = false; T = DUR - 1; render(T); }
+  finally { busy = false; $('rec').disabled = false; player.T = DUR - 1; render(player.T); }
   return $('st').textContent;
 }
 $('rec').onclick = () => exportar();
 window.exportar = exportar;
 
 Promise.all([document.fonts.load('900 84px LG'), document.fonts.load('500 28px LG')]).then(() => {
-  editor(); layout(); render(T); if (!q.has('t') && !q.has('shot')) setTimeout(play, 400);
+  editor(); layout(); render(player.T); trilha();
 });
 </script>
 </body>

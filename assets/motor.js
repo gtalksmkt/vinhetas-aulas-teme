@@ -42,26 +42,54 @@
   const box = (type, ...parts) => { const body = cat(parts.flat()); return cat([u32(body.length + 8), enc.encode(type), body]); };
   const full = (type, ver, flags, ...parts) => box(type, u8(ver, flags >> 16 & 255, flags >> 8 & 255, flags & 255), ...parts);
   const MATRIX = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(u32);
-  function muxMP4(v, W, H) {
-    const n = v.chunks.length, durTs = n * 1000, movieDur = Math.round(durTs / 30);
-    const avc1 = box('avc1', zeros(6), u16(1), zeros(16), u16(W), u16(H), u32(0x00480000), u32(0x00480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xFFFF), box('avcC', v.avcC));
-    const ftyp = box('ftyp', enc.encode('isom'), u32(0x200), enc.encode('isomiso2avc1mp41'));
-    const moov = (offs) => box('moov', full('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(movieDur), u32(0x00010000), u16(0x0100), zeros(10), MATRIX, zeros(24), u32(2)),
-      box('trak', full('tkhd', 0, 3, u32(0), u32(0), u32(1), u32(0), u32(movieDur), zeros(8), u16(0), u16(0), u16(0), u16(0), MATRIX, u32(W * 65536), u32(H * 65536)),
-        box('mdia', full('mdhd', 0, 0, u32(0), u32(0), u32(30000), u32(durTs), u16(0x55C4), u16(0)),
-          full('hdlr', 0, 0, u32(0), enc.encode('vide'), zeros(12), enc.encode('VideoHandler\0')),
-          box('minf', full('vmhd', 0, 1, zeros(8)), box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))),
-            box('stbl', full('stsd', 0, 0, u32(1), avc1), full('stts', 0, 0, u32(1), u32(n), u32(1000)),
-              full('stss', 0, 0, u32(v.keys.length), v.keys.map((i) => u32(i + 1))),
-              full('stsc', 0, 0, u32(1), u32(1), u32(1), u32(1)), full('stsz', 0, 0, u32(0), u32(n), v.chunks.map((c) => u32(c.length))),
-              full('stco', 0, 0, u32(n), offs.map(u32)))))));
-    const size = moov(v.chunks.map(() => 0)).length;
-    const offs = []; let pos = ftyp.length + size + 8;
-    for (const c of v.chunks) { offs.push(pos); pos += c.length; }
-    return new Blob([ftyp, moov(offs), u32(pos - ftyp.length - size), enc.encode('mdat'), ...v.chunks], { type: 'video/mp4' });
+  function trak(id, kind, timescale, durTs, movieDur, sizes, offsets, delta, entry, keys, w, h) {
+    const tkhd = full('tkhd', 0, 3, u32(0), u32(0), u32(id), u32(0), u32(movieDur), zeros(8), u16(0), u16(0), u16(kind === 'soun' ? 0x0100 : 0), u16(0), MATRIX, u32(w * 65536), u32(h * 65536));
+    const mdhd = full('mdhd', 0, 0, u32(0), u32(0), u32(timescale), u32(durTs), u16(0x55C4), u16(0));
+    const hdlr = full('hdlr', 0, 0, u32(0), enc.encode(kind), zeros(12), enc.encode(kind === 'vide' ? 'VideoHandler\0' : 'SoundHandler\0'));
+    const mhd = kind === 'vide' ? full('vmhd', 0, 1, zeros(8)) : full('smhd', 0, 0, zeros(4));
+    const stbl = box('stbl', full('stsd', 0, 0, u32(1), entry), full('stts', 0, 0, u32(1), u32(sizes.length), u32(delta)),
+      ...(keys ? [full('stss', 0, 0, u32(keys.length), keys.map((i) => u32(i + 1)))] : []),
+      full('stsc', 0, 0, u32(1), u32(1), u32(1), u32(1)), full('stsz', 0, 0, u32(0), u32(sizes.length), sizes.map(u32)), full('stco', 0, 0, u32(offsets.length), offsets.map(u32)));
+    return box('trak', tkhd, box('mdia', mdhd, hdlr, box('minf', mhd, box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))), stbl)));
   }
-  /* renderiza quadro a quadro em `canvas` com render(t) e devolve o Blob MP4 */
-  M.gerarMP4 = async ({ canvas, render, dur, fps = 30, onProgress }) => {
+  /* v: vídeo H.264 a 30 fps; a: áudio AAC 48 kHz estéreo (ou null) */
+  function muxMP4(v, a, W, H) {
+    const avc1 = box('avc1', zeros(6), u16(1), zeros(16), u16(W), u16(H), u32(0x00480000), u32(0x00480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xFFFF), box('avcC', v.avcC));
+    const vDur = v.chunks.length * 1000, aDur = a ? a.chunks.length * 1024 : 0;
+    const movieDur = Math.round(Math.max(vDur / 30000, aDur / 48000) * 1000);
+    let mp4a = null;
+    if (a) {
+      const dsi = cat([u8(0x05, a.asc.length), a.asc]), dcd = cat([u8(0x04, 13 + dsi.length, 0x40, 0x15, 0, 0, 0), u32(192000), u32(192000), dsi]), sl = u8(0x06, 1, 0x02);
+      mp4a = box('mp4a', zeros(6), u16(1), zeros(8), u16(2), u16(16), u16(0), u16(0), u32(48000 * 65536), full('esds', 0, 0, u8(0x03, 3 + dcd.length + sl.length), u16(2), u8(0), dcd, sl));
+    }
+    const order = [...v.chunks.map((d, i) => ({ k: 'v', i, t: i / 30, d })), ...(a ? a.chunks.map((d, i) => ({ k: 'a', i, t: i * 1024 / 48000, d })) : [])]
+      .sort((x, y) => x.t - y.t || (x.k === 'v' ? -1 : 1));
+    const ftyp = box('ftyp', enc.encode('isom'), u32(0x200), enc.encode('isomiso2avc1mp41'));
+    const moov = (vo, ao) => box('moov', full('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(movieDur), u32(0x00010000), u16(0x0100), zeros(10), MATRIX, zeros(24), u32(a ? 3 : 2)),
+      trak(1, 'vide', 30000, vDur, Math.round(vDur / 30), v.chunks.map((c) => c.length), vo, 1000, avc1, v.keys, W, H),
+      ...(a ? [trak(2, 'soun', 48000, aDur, Math.round(aDur / 48), a.chunks.map((c) => c.length), ao, 1024, mp4a, null, 0, 0)] : []));
+    const size = moov(v.chunks.map(() => 0), a ? a.chunks.map(() => 0) : []).length;
+    const vo = [], ao = []; let pos = ftyp.length + size + 8;
+    for (const o of order) { (o.k === 'v' ? vo : ao)[o.i] = pos; pos += o.d.length; }
+    return new Blob([ftyp, moov(vo, ao), u32(pos - ftyp.length - size), enc.encode('mdat'), ...order.map((o) => o.d)], { type: 'video/mp4' });
+  }
+  async function codificarAudio(buf) {
+    const cfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 };
+    if (!('AudioEncoder' in window) || !(await AudioEncoder.isConfigSupported(cfg)).supported) return null;
+    let falha = null; const a = { chunks: [], asc: null };
+    const ae = new AudioEncoder({ output: (ch, meta) => { if (!a.asc && meta?.decoderConfig?.description) a.asc = new Uint8Array(meta.decoderConfig.description); const b = new Uint8Array(ch.byteLength); ch.copyTo(b); a.chunks.push(b); }, error: (e) => { falha = e; } });
+    ae.configure(cfg);
+    const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    for (let s = 0; s < L.length; s += 4800) {
+      const n = Math.min(4800, L.length - s), data = new Float32Array(n * 2); data.set(L.subarray(s, s + n), 0); data.set(R.subarray(s, s + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(s * 1e6 / 48000), data }); ae.encode(ad); ad.close();
+    }
+    await ae.flush(); ae.close(); if (falha) throw falha;
+    if (!a.asc) a.asc = u8(0x11, 0x90);
+    return a;
+  }
+  /* renderiza quadro a quadro em `canvas` com render(t) e devolve { blob, comSom } */
+  M.gerarMP4 = async ({ canvas, render, dur, fps = 30, onProgress, onFase, audio = null }) => {
     if (!('VideoEncoder' in window)) throw new Error('Este navegador não exporta vídeo. Abra no Google Chrome ou no Microsoft Edge, no computador.');
     const W = canvas.width, H = canvas.height;
     let falha = null; const fail = (e) => { falha = falha || e; };
@@ -76,10 +104,123 @@
       while (ve.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 2));
       if (i % 10 === 0) { onProgress && onProgress(i + 1, N); await new Promise((r) => setTimeout(r, 0)); }
     }
+    onFase && onFase('Finalizando o vídeo…');
     await ve.flush(); ve.close(); if (falha) throw falha;
     if (!v.avcC) throw new Error('o codificador não devolveu a configuração H.264');
     if (v.ts.some((x, i) => i && x < v.ts[i - 1])) throw new Error('quadros fora de ordem');
-    return muxMP4(v, W, H);
+    if (audio) { onFase && onFase('Codificando o som…'); await new Promise((r) => setTimeout(r, 0)); }
+    const a = audio ? await codificarAudio(audio) : null;
+    return { blob: muxMP4(v, a, W, H), comSom: !!a };
+  };
+
+  /* ---------- som: trilhas sintetizadas (nada de arquivo de áudio) ---------- */
+  M.NOTA = (nome) => { const n = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const m = nome.match(/^([A-G])(#?)(\d)$/); return 440 * Math.pow(2, (n[m[1]] + (m[2] ? 1 : 0) + (m[3] - 4) * 12) / 12); };
+  function Sons(ac, master, rev) {
+    const sr = ac.sampleRate, noise = ac.createBuffer(1, sr * 2, sr), d = noise.getChannelData(0);
+    let seed = 7; for (let i = 0; i < d.length; i++) { seed = (seed * 16807) % 2147483647; d[i] = seed / 1073741823.5 - 1; }
+    const saida = (node, send = 0, pan = 0) => {
+      let n = node; if (pan) { const p = ac.createStereoPanner(); p.pan.value = pan; node.connect(p); n = p; }
+      n.connect(master); if (send > 0) { const g = ac.createGain(); g.gain.value = send; n.connect(g); g.connect(rev); }
+    };
+    const env = (t, g, atk, dur) => { const e = ac.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + atk); e.gain.exponentialRampToValueAtTime(.0001, t + dur); return e; };
+    const ruido = (t, dur) => { const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; s.start(t, (t * 0.37) % 1.5); s.stop(t + dur + .05); return s; };
+    return {
+      /* sino suave (parciais de sino), usado na assinatura da marca */
+      sino(t, f, { g = .2, dur = 1.6, send = .45, pan = 0 } = {}) {
+        [[1, 1], [2.01, .32], [3.02, .12], [4.17, .06]].forEach(([m, a]) => {
+          const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * m;
+          const e = env(t, g * a, .006, dur / (m > 1 ? m * .7 : 1)); o.connect(e); saida(e, send, pan); o.start(t); o.stop(t + dur + .1);
+        });
+      },
+      /* nota com corpo (seno + triângulo), tipo pluck */
+      pluck(t, f, { g = .18, dur = .5, send = .25, pan = 0 } = {}) {
+        const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t); lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + dur);
+        const e = env(t, g, .004, dur); o.connect(lp); lp.connect(e); saida(e, send, pan); o.start(t); o.stop(t + dur + .1);
+      },
+      /* clique curto (papel / interface) */
+      clique(t, { g = .25, f = 2600, q = 2.5, dur = .035, send = .08, pan = 0 } = {}) {
+        const s = ruido(t, dur); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+        const e = env(t, g, .001, dur); s.connect(bp); bp.connect(e); saida(e, send, pan);
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * .45, t); o.frequency.exponentialRampToValueAtTime(f * .2, t + .03);
+        const e2 = env(t, g * .5, .001, .04); o.connect(e2); saida(e2, 0, pan); o.start(t); o.stop(t + .06);
+      },
+      /* "toc" grave de algo pousando (card, livro) */
+      toc(t, { g = .35, f = 160, send = .12, pan = 0 } = {}) {
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .05);
+        const e = env(t, g, .002, .18); o.connect(e); saida(e, send, pan); o.start(t); o.stop(t + .25);
+        this.clique(t, { g: g * .5, f: 1400, q: 1.2, dur: .05, send: 0, pan });
+      },
+      /* folha virando */
+      folha(t, { g = .12, dur = .28, pan = 0 } = {}) {
+        const s = ruido(t, dur); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9;
+        bp.frequency.setValueAtTime(1800, t); bp.frequency.exponentialRampToValueAtTime(5200, t + dur * .6); bp.frequency.exponentialRampToValueAtTime(2500, t + dur);
+        const e = ac.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + dur * .35); e.gain.linearRampToValueAtTime(0, t + dur);
+        s.connect(bp); bp.connect(e); saida(e, .1, pan);
+      },
+      /* whoosh: ruído filtrado com varredura de frequência */
+      whoosh(t, dur, f0, f1, { g = .2, send = .3, pico = .7, q = 1.4 } = {}) {
+        const s = ruido(t, dur); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q;
+        bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        const e = ac.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + dur * pico); e.gain.linearRampToValueAtTime(0, t + dur);
+        s.connect(bp); bp.connect(e); saida(e, send);
+      },
+      /* impacto grave (sub + ruído) */
+      impacto(t, { g = .8, send = .35 } = {}) {
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(38, t + .45);
+        const e = env(t, g, .003, 1.1); o.connect(e); saida(e, .15); o.start(t); o.stop(t + 1.2);
+        const s = ruido(t, .4); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(3000, t); lp.frequency.exponentialRampToValueAtTime(200, t + .3);
+        const e2 = env(t, g * .45, .002, .35); s.connect(lp); lp.connect(e2); saida(e2, send);
+      },
+      /* pad: acorde de serras levemente desafinadas num passa-baixa, com entrada e saída lentas */
+      pad(t0, t1, freqs, { g = .05, corte = 1400, atk = 1, rel = 1, send = .5 } = {}) {
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = corte; lp.Q.value = .4;
+        const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + atk); e.gain.setValueAtTime(g, Math.max(t0 + atk, t1 - rel)); e.gain.linearRampToValueAtTime(0, t1);
+        lp.connect(e); saida(e, send);
+        freqs.forEach((f) => [-7, 7].forEach((cents) => {
+          const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = cents;
+          const og = ac.createGain(); og.gain.value = 1 / (freqs.length * 2); o.connect(og); og.connect(lp); o.start(t0); o.stop(t1 + .05);
+        }));
+      },
+      /* sub grave sustentado */
+      sub(t0, t1, f, { g = .12 } = {}) {
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + .6); e.gain.setValueAtTime(g, t1 - .8); e.gain.linearRampToValueAtTime(0, t1);
+        o.connect(e); saida(e, 0); o.start(t0); o.stop(t1 + .05);
+      }
+    };
+  }
+  function impulso(ac, seg) {
+    const sr = ac.sampleRate, len = Math.floor(sr * seg), b = ac.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let s = 11 + c * 7; for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = (s / 1073741823.5 - 1) * Math.pow(1 - i / len, 3); } }
+    return b;
+  }
+  /* monta a trilha inteira offline (48 kHz estéreo) chamando montar(S, dur) */
+  M.criarTrilha = async (dur, montar) => {
+    const sr = 48000, ac = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
+    const master = ac.createGain(); master.gain.setValueAtTime(.85, 0); master.gain.setValueAtTime(.85, Math.max(0, dur - .5)); master.gain.linearRampToValueAtTime(0, dur);
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3.5; comp.attack.value = .004; comp.release.value = .22;
+    master.connect(comp); comp.connect(ac.destination);
+    const rev = ac.createConvolver(); rev.buffer = impulso(ac, 2.4); const rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg); rg.connect(master);
+    montar(Sons(ac, master, rev), dur);
+    return ac.startRendering();
+  };
+
+  /* ---------- player da prévia (imagem + som sincronizados pelo relógio do áudio) ---------- */
+  M.criarPlayer = ({ render, dur, trilha, onEstado }) => {
+    let ac = null, src = null, tocando = false, T = 0, base = 0;
+    const agora = () => ac.currentTime - base;
+    function tick() { if (!tocando) return; T = agora(); if (T >= dur()) { T = dur(); parar(); } render(T); if (tocando) requestAnimationFrame(tick); }
+    async function tocar() {
+      if (T >= dur() - .02) T = 0;
+      ac = ac || new AudioContext({ sampleRate: 48000 }); await ac.resume();
+      const buf = await trilha();
+      if (src) { try { src.stop(); } catch (e) {} src = null; }
+      if (buf) { src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(0, T); }
+      base = ac.currentTime - T; tocando = true; onEstado(true); requestAnimationFrame(tick);
+    }
+    function parar() { tocando = false; if (src) { try { src.stop(); } catch (e) {} src = null; } onEstado(false); }
+    return { tocar, parar, get tocando() { return tocando; }, get T() { return T; }, set T(v) { T = v; } };
   };
   M.baixar = (blob, nome) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
