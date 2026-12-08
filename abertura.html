@@ -171,7 +171,8 @@ function render(t) {
     /* "TEME" gigante de fundo, como no portal */
     const bk = eOut(prog(t, 3.3, 4.4));
     font(900, 330, -.06 * 330); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('TEME', 150 + (1 - bk) * -120, 1020);
+    /* x = 30: a palavra (≈735 px) cabe quase inteira no card (90–760); o último E aparece e não vira "TEMI" */
+    ctx.fillText('TEME', 30 + (1 - bk) * -120, 1020);
     const pk = eOut(prog(t, 3.45, 4.15));
     if (pk > 0) {
       ctx.globalAlpha = pk; ctx.translate(0, (1 - pk) * 50); ctx.fillStyle = '#fff';
