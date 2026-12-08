@@ -23,6 +23,10 @@ a.card:hover{transform:translateY(-3px);border-color:#F51627}
 .thumb .rc b{position:absolute;left:12%;top:16%;font-weight:900;font-size:34px;letter-spacing:-.045em}
 .thumb .ln{position:absolute;left:45%;height:12px;border-radius:3px;background:#fff}
 .thumb .rl{position:absolute;left:45%;height:3px;width:7%;background:#F51627}
+.thumb .bgr{position:absolute;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.thumb .bk{position:absolute;top:30%;width:33%;height:44%;border-radius:10px;background:#1f1f21;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:8%;padding:0 6%}
+.thumb .bk i{flex:none;width:26%;height:70%;border-radius:3px;background:#1d4e89}
+.thumb .bk span{flex:1;height:8px;border-radius:3px;background:#fff;opacity:.8;box-shadow:0 14px 0 rgba(255,255,255,.45),0 26px 0 rgba(255,255,255,.45)}
 .thumb.off{background:#161616;display:flex;align-items:center;justify-content:center}
 .thumb.off svg{opacity:.18}
 .body{padding:20px 22px 24px}
@@ -40,7 +44,7 @@ footer{margin-top:48px;color:#666;font-size:13px}
     <img src="assets/grupo.svg" alt="Grupo Talks" height="44">
   </div>
   <h1>Vinhetas de aula · Preparatório TEME</h1>
-  <p class="sub">Escolha a vinheta, digite o nome da aula e o professor e exporte o vídeo em MP4 (1920×1080). Funciona no Chrome ou no Edge, no computador.</p>
+  <p class="sub">Escolha a vinheta, preencha os campos, confira a prévia e exporte o vídeo em MP4 (1920×1080). Funciona no Chrome ou no Edge, no computador.</p>
 
   <div class="grid">
     <a class="card" href="abertura.html">
@@ -58,16 +62,22 @@ footer{margin-top:48px;color:#666;font-size:13px}
       </div>
     </a>
 
-    <div class="card disabled" aria-disabled="true">
-      <span class="tag soon">Em breve</span>
-      <div class="thumb off">
-        <svg viewBox="0 0 167 158" width="90" height="85" aria-hidden="true"><g fill="#fff"><path d="M84.305,42.153c0-23.28-18.872-42.152-42.152-42.152c-0.239,0-0.476,0.005-0.713,0.009V0.001H0V41.44h0.009C0.005,41.678,0,41.915,0,42.153c0,23.28,18.873,42.152,42.153,42.152S84.305,65.433,84.305,42.153"/><path d="M124.675,84.305c23.28,0,42.152-18.872,42.152-42.152c0-0.239-0.005-0.476-0.009-0.713h0.009V0h-41.439v0.009C125.15,0.005,124.913,0,124.675,0c-23.28,0-42.152,18.873-42.152,42.153S101.395,84.305,124.675,84.305"/><path d="M41.52,115.243c0,23.28,18.872,42.152,42.152,42.152c0.239,0,0.476-0.005,0.713-0.009v0.009h41.44v-41.439h-0.009c0.004-0.238,0.009-0.475,0.009-0.713c0-23.28-18.873-42.152-42.153-42.152S41.52,91.963,41.52,115.243"/></g></svg>
+    <a class="card" href="encerramento.html">
+      <span class="tag">Pronto</span>
+      <div class="thumb">
+        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,#ff6700,#F51627 50%,#A50216);opacity:.22"></div>
+        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,#ff6700,#F51627 50%,#A50216);opacity:.22"></div>
+        <div class="bgr" style="right:6%;top:-8%;width:22%;height:30%"></div>
+        <div style="position:absolute;left:0;right:0;top:12%;text-align:center;font-weight:900;font-size:22px;letter-spacing:-.03em">Capítulos</div>
+        <div class="bk" style="left:16%"><i></i><span></span></div>
+        <div class="bk" style="left:51%"><span style="width:60%;margin-left:12%"></span></div>
+        <img src="assets/grupo.svg" alt="" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%);height:9%">
       </div>
       <div class="body">
         <h2>Encerramento</h2>
-        <p>Vinheta de fim de aula. Em construção.</p>
+        <p>Capítulos para estudar de 1 a 3 livros, com capa opcional, e a logo Grupo Talks. De 8 a 15 segundos.</p>
       </div>
-    </div>
+    </a>
   </div>
   <footer>Grupo Talks · Marketing</footer>
 </main>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Encerramento de aula · Preparatório TEME</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Regular.otf);font-weight:400}
+@font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Medium.otf);font-weight:500}
+@font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Bold.otf);font-weight:700}
+@font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Black.otf);font-weight:900}
+*{box-sizing:border-box;margin:0}
+html,body{background:#111;color:#eee;font-family:LG,system-ui,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px}
+#hd,#ui{width:min(100%,1200px)}
+#hd{display:flex;align-items:center;gap:14px}
+#hd b{display:block;font-size:18px;font-weight:700;color:#fff}
+#hd span{display:block;font-size:13px;color:#9a9a9a;margin-top:3px}
+.voltar{color:#ddd;text-decoration:none;font-size:14px;font-weight:700;background:#222;border:1px solid #333;border-radius:8px;padding:9px 14px;white-space:nowrap}
+.voltar:hover{background:#2c2c2c}
+#cv{width:min(100%,1200px,calc((100vh - 300px)*16/9));min-width:min(100%,640px);aspect-ratio:16/9;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#040405;display:block}
+.shot body{padding:0;background:#040405}
+.shot #cv{width:1920px;min-width:0;border-radius:0;box-shadow:none}
+.shot #ui,.shot #hd{display:none}
+#ui{display:flex;flex-direction:column;gap:14px;font-size:13px}
+.row{display:flex;gap:12px;align-items:center}
+button{background:#F51627;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+button.sec{background:#2a2a2a}
+button.ghost{background:none;border:1px dashed #444;color:#bbb}
+button:disabled{opacity:.5;cursor:wait}
+input[type=range]{flex:1;accent-color:#F51627}
+.t{font-variant-numeric:tabular-nums;color:#9a9a9a;width:60px;text-align:right}
+select{background:#1d1d1d;border:1px solid #333;border-radius:8px;color:#fff;padding:9px 10px;font:inherit;font-size:14px}
+#st{color:#9a9a9a;min-height:18px}
+#livros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.livro{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.livro .cab{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;font-size:14px}
+.livro .x{background:none;color:#888;padding:2px 6px;font-size:18px}
+.livro label{display:flex;flex-direction:column;gap:5px;color:#9a9a9a}
+.livro input[type=text],.livro textarea{background:#111;border:1px solid #333;border-radius:8px;color:#fff;padding:9px 10px;font:inherit;font-size:14px;resize:vertical}
+.livro textarea{min-height:92px;line-height:1.4}
+.capa{display:flex;align-items:center;gap:10px}
+.capa img{width:40px;height:58px;object-fit:cover;border-radius:4px;background:#222}
+.capa .vazio{width:40px;height:58px;border-radius:4px;border:1px dashed #444}
+.capa label.up{flex-direction:row;cursor:pointer;background:#2a2a2a;color:#ddd;border-radius:8px;padding:8px 12px;font-weight:700}
+.capa input[type=file]{display:none}
+.capa .rm{background:none;color:#999;padding:6px 8px;font-size:13px;text-decoration:underline}
+.dica{color:#777;font-size:12px}
+</style>
+</head>
+<body>
+<header id="hd">
+  <svg viewBox="0 0 167 158" width="30" height="28" aria-hidden="true"><g fill="#EC1627"><path d="M84.305,42.153c0-23.28-18.872-42.152-42.152-42.152c-0.239,0-0.476,0.005-0.713,0.009V0.001H0V41.44h0.009C0.005,41.678,0,41.915,0,42.153c0,23.28,18.873,42.152,42.153,42.152S84.305,65.433,84.305,42.153"/><path d="M124.675,84.305c23.28,0,42.152-18.872,42.152-42.152c0-0.239-0.005-0.476-0.009-0.713h0.009V0h-41.439v0.009C125.15,0.005,124.913,0,124.675,0c-23.28,0-42.152,18.873-42.152,42.153S101.395,84.305,124.675,84.305"/><path d="M41.52,115.243c0,23.28,18.872,42.152,42.152,42.152c0.239,0,0.476-0.005,0.713-0.009v0.009h41.44v-41.439h-0.009c0.004-0.238,0.009-0.475,0.009-0.713c0-23.28-18.873-42.152-42.153-42.152S41.52,91.963,41.52,115.243"/></g></svg>
+  <div style="flex:1"><b>Encerramento de aula · Preparatório TEME</b><span>Preencha de 1 a 3 livros com os capítulos (um por linha). A capa é opcional. Confira a prévia e clique em Exportar MP4. Funciona no Chrome ou no Edge, no computador.</span></div>
+  <a href="./" class="voltar">← Menu</a>
+</header>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<div id="ui">
+  <div class="row">
+    <button id="play">▶ Reproduzir</button>
+    <input type="range" id="scrub" min="0" max="10" step="0.01" value="0">
+    <span class="t" id="tt">0.00 s</span>
+    <select id="dur" title="Duração do vídeo"><option value="8">8 s</option><option value="10" selected>10 s</option><option value="12">12 s</option><option value="15">15 s</option></select>
+    <button id="rec" class="sec">⬇ Exportar MP4</button>
+  </div>
+  <div id="st"></div>
+  <div id="livros"></div>
+  <div class="row"><button id="add" class="ghost">+ Adicionar livro</button><span class="dica">Até 3 livros. Capa em JPG ou PNG, de preferência em pé (formato de livro).</span></div>
+</div>
+
+<script src="assets/motor.js"></script>
+<script>
+const { clamp, lerp, prog, eOut, eInOut, eBack } = Motor;
+const W = 1920, H = 1080;
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const q = new URLSearchParams(location.search);
+if (q.has('shot')) document.documentElement.classList.add('shot');
+const font = (w, px, ls = 0) => { ctx.font = `${w} ${px}px LG`; ctx.letterSpacing = ls + 'px'; };
+let DUR = 10;
+
+/* ---------- livros (estado) ---------- */
+let LIVROS = [
+  { nome: '[NOME DO LIVRO]', caps: 'Cap. 00 — [Nome do capítulo]\nCap. 00 — [Nome do capítulo]', capa: null },
+  { nome: '[NOME DO LIVRO]', caps: 'Cap. 00 — [Nome do capítulo]', capa: null }
+];
+function editor() {
+  const box = $('livros'); box.innerHTML = '';
+  LIVROS.forEach((l, i) => {
+    const d = document.createElement('div'); d.className = 'livro';
+    d.innerHTML = `<div class="cab">Livro ${i + 1}${LIVROS.length > 1 ? '<button class="x" title="Remover livro">×</button>' : ''}</div>
+      <label>Nome do livro<input type="text" class="nome"></label>
+      <label>Capítulos (um por linha)<textarea class="caps"></textarea></label>
+      <div class="capa">${l.capa ? `<img src="${l.capa.src}">` : '<span class="vazio"></span>'}
+        <label class="up">${l.capa ? 'Trocar capa' : 'Enviar capa'}<input type="file" accept="image/*"></label>
+        ${l.capa ? '<button class="rm">Sem capa</button>' : '<span class="dica">sem capa</span>'}</div>`;
+    d.querySelector('.nome').value = l.nome; d.querySelector('.caps').value = l.caps;
+    d.querySelector('.nome').oninput = (e) => { l.nome = e.target.value; atualizar(); };
+    d.querySelector('.caps').oninput = (e) => { l.caps = e.target.value; atualizar(); };
+    d.querySelector('input[type=file]').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image(); img.onload = () => { l.capa = img; editor(); atualizar(); }; img.src = URL.createObjectURL(f);
+    };
+    const rm = d.querySelector('.rm'); if (rm) rm.onclick = () => { l.capa = null; editor(); atualizar(); };
+    const x = d.querySelector('.x'); if (x) x.onclick = () => { LIVROS.splice(i, 1); editor(); atualizar(); };
+    box.appendChild(d);
+  });
+  $('add').style.display = LIVROS.length >= 3 ? 'none' : '';
+}
+$('add').onclick = () => { if (LIVROS.length < 3) { LIVROS.push({ nome: '', caps: '', capa: null }); editor(); atualizar(); } };
+
+/* ---------- layout dos cards ---------- */
+function wrap(text, maxW) {
+  const out = []; let line = '';
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    const tryL = line ? line + ' ' + w : w;
+    if (line && ctx.measureText(tryL).width > maxW) { out.push(line); line = w; } else line = tryL;
+  }
+  if (line) out.push(line); return out;
+}
+let CARDS = [];
+const AREA = { top: 290, bottom: 850, left: 120, right: 1800 };
+function layout() {
+  const n = Math.max(1, LIVROS.length), gap = 40;
+  const cw = Math.min(n === 1 ? 1100 : 820, (AREA.right - AREA.left - gap * (n - 1)) / n);
+  const maxH = AREA.bottom - AREA.top;
+  /* acha a escala de texto que faz todos os cards caberem */
+  let sc = 1, cards;
+  const build = () => LIVROS.map((l) => {
+    const pad = 44 * sc, hasCover = !!l.capa, vert = hasCover && n === 3;   /* 3 livros: capa em cima, texto embaixo */
+    const coverH = !hasCover ? 0 : vert ? 220 * sc : Math.min(330, maxH - 2 * pad);
+    const coverW = hasCover ? Math.min(coverH * l.capa.naturalWidth / l.capa.naturalHeight, vert ? cw - 2 * pad : cw * .42) : 0;
+    const tx = pad + (hasCover && !vert ? coverW + 36 * sc : 0), tw = cw - tx - pad;
+    const tfs = 46 * sc, cfs = 34 * sc;
+    font(900, tfs, -.02 * tfs); const tl = wrap(l.nome.trim() || ' ', tw).slice(0, 3);
+    font(500, cfs); const caps = [];
+    l.caps.split('\n').map((s) => s.trim()).filter(Boolean).forEach((c) => caps.push(wrap(c, tw - 26 * sc)));
+    const textH = tl.length * tfs * 1.12 + (caps.length ? 24 * sc : 0) + caps.reduce((a, c) => a + c.length * cfs * 1.3 + 12 * sc, 0) - (caps.length ? 12 * sc : 0);
+    const gapV = vert ? 30 * sc : 0;
+    const h = vert ? coverH + gapV + textH + 2 * pad : Math.max(hasCover ? coverH + 2 * pad : 0, textH + 2 * pad, 300);
+    return { l, pad, tx, tw, tfs, cfs, tl, caps, textH, h, coverW, coverH, vert, gapV };
+  });
+  for (;;) { cards = build(); if (Math.max(...cards.map((c) => c.h)) <= maxH || sc < .55) break; sc -= .04; }
+  const ch = Math.min(maxH, Math.max(...cards.map((c) => c.h)));
+  const total = n * cw + (n - 1) * gap, x0 = (W - total) / 2, y0 = AREA.top + (maxH - ch) / 2;
+  CARDS = cards.map((c, i) => ({ ...c, x: x0 + i * (cw + gap), y: y0, w: cw, h: ch }));
+}
+
+/* ---------- retângulos do portal ao fundo (balançando) ---------- */
+const BG = [
+  { x: -60, y: 70, w: 520, h: 300, ph: 0.0, red: true },
+  { x: 1480, y: -40, w: 520, h: 360, ph: 1.3 },
+  { x: 1500, y: 690, w: 460, h: 420, ph: 2.1, red: true },
+  { x: -90, y: 650, w: 430, h: 360, ph: 3.4 },
+  { x: 560, y: -120, w: 360, h: 220, ph: 4.2 },
+  { x: 1020, y: 940, w: 420, h: 240, ph: 5.0 },
+  { x: 360, y: 860, w: 300, h: 260, ph: 5.9, red: true },
+  { x: 1180, y: 60, w: 260, h: 170, ph: 0.7 }
+];
+function portalRed(x, y, w, h) {
+  ctx.fillStyle = '#F51627'; ctx.fill();
+  const g1 = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 1.1);
+  g1.addColorStop(0, 'rgba(255,103,0,.85)'); g1.addColorStop(.55, 'rgba(255,103,0,0)'); ctx.fillStyle = g1; ctx.fill();
+  const g2 = ctx.createRadialGradient(x + w / 2, y + h * 1.15, 0, x + w / 2, y + h * 1.15, Math.max(w, h) * 1.2);
+  g2.addColorStop(0, '#A50216'); g2.addColorStop(.6, 'rgba(165,2,22,0)'); ctx.fillStyle = g2; ctx.fill();
+}
+function fundo(t) {
+  const g = ctx.createRadialGradient(W / 2, H * .55, 0, W / 2, H * .55, 1000);
+  g.addColorStop(0, 'rgba(245,22,39,.13)'); g.addColorStop(1, 'rgba(245,22,39,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  BG.forEach((b, i) => {
+    const k = eOut(prog(t, .05 + i * .06, .95 + i * .06)); if (k <= 0) return;
+    const dx = Math.sin(t * .55 + b.ph) * 22, dy = Math.cos(t * .45 + b.ph * 1.3) * 16 + (1 - k) * 80;
+    const rot = Math.sin(t * .35 + b.ph) * .035;
+    ctx.save(); ctx.globalAlpha = k * (b.red ? .22 : 1);
+    ctx.translate(b.x + b.w / 2 + dx, b.y + b.h / 2 + dy); ctx.rotate(rot); ctx.translate(-b.w / 2, -b.h / 2);
+    ctx.beginPath(); ctx.roundRect(0, 0, b.w, b.h, 36);
+    if (b.red) portalRed(0, 0, b.w, b.h);
+    else { ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.restore();
+  });
+}
+
+/* ---------- linha do tempo ----------
+   0.0–1.2  retângulos entram e ficam balançando o tempo todo
+   0.3–1.0  título "Capítulos"
+   0.8+     cards dos livros sobem um a um; capa e capítulos entram em seguida
+   1.4–2.1  logo Grupo Talks embaixo
+   fim      fade de 0,5 s                                             */
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.letterSpacing = '0px'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#040405'; ctx.fillRect(0, 0, W, H);
+  fundo(t);
+
+  /* título */
+  const hk = eOut(prog(t, .3, 1.0));
+  if (hk > 0) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 120, W, 120); ctx.clip();
+    font(900, 84, -.035 * 84); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillText('Capítulos', W / 2, 212 + (1 - hk) * 110); ctx.restore();
+    const bk = eOut(prog(t, .7, 1.3)); ctx.fillStyle = '#F51627'; ctx.fillRect(W / 2 - 60 * bk, 246, 120 * bk, 4);
+  }
+
+  /* cards */
+  CARDS.forEach((c, i) => {
+    const t0 = .8 + i * .22, k = eOut(prog(t, t0, t0 + .7)); if (k <= 0) return;
+    const fy = Math.sin(t * .8 + i * 1.7) * 4;
+    ctx.save(); ctx.globalAlpha = k; ctx.translate(c.x, c.y + (1 - k) * 70 + fy);
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+    ctx.beginPath(); ctx.roundRect(0, 0, c.w, c.h, 32); ctx.fillStyle = 'rgba(30,30,32,.94)'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 2; ctx.stroke();
+    const hi = ctx.createLinearGradient(0, 0, 0, c.h * .5); hi.addColorStop(0, 'rgba(255,255,255,.06)'); hi.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hi; ctx.fill();
+    /* capa */
+    if (c.l.capa) {
+      const ck = eBack(prog(t, t0 + .2, t0 + .8));
+      const cy = c.vert ? (c.h - (c.coverH + c.gapV + c.textH)) / 2 : (c.h - c.coverH) / 2;
+      ctx.save(); ctx.translate(c.pad + c.coverW / 2, cy + c.coverH / 2); ctx.scale(ck, ck); ctx.rotate((1 - ck) * -.08);
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+      ctx.beginPath(); ctx.roundRect(-c.coverW / 2, -c.coverH / 2, c.coverW, c.coverH, 8); ctx.fillStyle = '#222'; ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.clip();
+      const iw = c.l.capa.naturalWidth, ih = c.l.capa.naturalHeight, s = Math.max(c.coverW / iw, c.coverH / ih);
+      ctx.drawImage(c.l.capa, -iw * s / 2, -ih * s / 2, iw * s, ih * s);
+      ctx.restore();
+    }
+    /* textos */
+    let y = c.vert ? (c.h - (c.coverH + c.gapV + c.textH)) / 2 + c.coverH + c.gapV : (c.h - c.textH) / 2;
+    font(900, c.tfs, -.02 * c.tfs); ctx.fillStyle = '#fff';
+    c.tl.forEach((ln, j) => {
+      const lk = eOut(prog(t, t0 + .25 + j * .05, t0 + .75 + j * .05));
+      ctx.globalAlpha = k * lk; ctx.fillText(ln, c.tx + (1 - lk) * 24, y + c.tfs * .85 + j * c.tfs * 1.12);
+    });
+    y += c.tl.length * c.tfs * 1.12 + (c.caps.length ? 24 * c.cfs / 28 : 0);
+    c.caps.forEach((lines, j) => {
+      const lk = eOut(prog(t, t0 + .45 + j * .12, t0 + .95 + j * .12));
+      ctx.globalAlpha = k * lk;
+      ctx.fillStyle = '#F51627'; ctx.beginPath(); ctx.arc(c.tx + 6 * c.cfs / 28 + (1 - lk) * 24, y + c.cfs * .5, 6 * c.cfs / 28, 0, Math.PI * 2); ctx.fill();
+      font(500, c.cfs); ctx.fillStyle = 'rgba(255,255,255,.82)';
+      lines.forEach((ln, m) => ctx.fillText(ln, c.tx + 26 * c.cfs / 28 + (1 - lk) * 24, y + c.cfs * .8 + m * c.cfs * 1.3));
+      y += lines.length * c.cfs * 1.3 + 12 * c.cfs / 28;
+    });
+    ctx.restore();
+  });
+
+  /* logo */
+  const lg = eOut(prog(t, 1.4, 2.1));
+  if (lg > 0) { ctx.save(); ctx.globalAlpha = lg; Motor.drawLogo(ctx, W / 2, 920 + (1 - lg) * 30, 92); ctx.restore(); }
+
+  const f = eInOut(prog(t, DUR - .5, DUR));
+  if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#040405'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  $('scrub').value = t; $('tt').textContent = t.toFixed(2) + ' s';
+}
+
+/* ---------- player ---------- */
+let T = q.has('t') ? parseFloat(q.get('t')) : 0, playing = false, t0 = 0, busy = false;
+const stop = () => { playing = false; $('play').textContent = '▶ Reproduzir'; };
+function loop(now) { if (!playing) return; T = (now - t0) / 1000; if (T >= DUR) { T = DUR; stop(); } render(T); if (playing) requestAnimationFrame(loop); }
+function play() { if (T >= DUR) T = 0; t0 = performance.now() - T * 1000; playing = true; $('play').textContent = '❚❚ Pausar'; requestAnimationFrame(loop); }
+$('play').onclick = () => playing ? stop() : play();
+$('scrub').oninput = (e) => { stop(); T = +e.target.value; render(T); };
+$('dur').onchange = (e) => { DUR = +e.target.value; $('scrub').max = DUR; T = Math.min(T, DUR); render(T); };
+function atualizar() { layout(); if (!playing) { if (T < 3.5) T = 4; render(T); } }
+window.renderAt = (t) => { stop(); T = t; render(t); };
+window.LIVROS = () => LIVROS;
+window.setLivros = (arr) => { LIVROS = arr; editor(); atualizar(); };
+
+async function exportar({ baixar = true } = {}) {
+  if (busy) return; stop();
+  const base = LIVROS.map((l) => Motor.slug(l.nome)).filter(Boolean)[0] || 'capitulos';
+  const nome = `encerramento-teme-${base.slice(0, 50)}.mp4`;
+  busy = true; $('rec').disabled = true;
+  try {
+    const blob = await Motor.gerarMP4({ canvas: cv, render, dur: DUR, onProgress: (i, n) => { $('st').textContent = `Exportando ${nome}: quadro ${i} de ${n}`; } });
+    window.ultimoVideo = blob; if (baixar) Motor.baixar(blob, nome);
+    $('st').textContent = `Pronto: ${nome} (${(blob.size / 1048576).toFixed(1)} MB) foi baixado para a sua pasta de Downloads.`;
+  } catch (e) { $('st').textContent = 'Erro: ' + e.message; console.error(e); }
+  finally { busy = false; $('rec').disabled = false; T = DUR - 1; render(T); }
+  return $('st').textContent;
+}
+$('rec').onclick = () => exportar();
+window.exportar = exportar;
+
+Promise.all([document.fonts.load('900 84px LG'), document.fonts.load('500 28px LG')]).then(() => {
+  editor(); layout(); render(T); if (!q.has('t') && !q.has('shot')) setTimeout(play, 400);
+});
+</script>
+</body>
+</html>

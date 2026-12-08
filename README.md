@@ -14,6 +14,8 @@ O vídeo é gerado no próprio navegador: nada é enviado para servidores.
 
 ## Vinhetas
 - **Abertura** (`abertura.html`): marca Grupo Talks → card TEME com o nome da aula e do professor.
-- **Encerramento**: em breve.
+- **Encerramento** (`encerramento.html`): título "Capítulos", de 1 a 3 livros com os capítulos (um por linha) e capa opcional, retângulos no estilo do portal balançando ao fundo e logo Grupo Talks embaixo. Duração de 8, 10, 12 ou 15 s. As capas ficam só no navegador de quem usa e não são enviadas para lugar nenhum.
+
+O código comum (logo em vetor, animações e exportação MP4) fica em `assets/motor.js`.
 
 Também dá para abrir a abertura já preenchida pelo link: `abertura.html?titulo=Nome%20da%20aula&prof=Dra.%20Fulana`.
