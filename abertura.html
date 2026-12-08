@@ -286,7 +286,7 @@ async function exportar({ baixar = true } = {}) {
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
     st.textContent = `Pronto: ${nome} (${(blob.size / 1048576).toFixed(1)} MB) foi baixado para a sua pasta de Downloads.`;
-    render(DUR - .01);
+    T = 6; render(T);
     return st.textContent;
   } catch (e) { st.textContent = 'Erro: ' + e.message; console.error(e); return st.textContent; }
   finally { busy = false; $('rec').disabled = false; }
