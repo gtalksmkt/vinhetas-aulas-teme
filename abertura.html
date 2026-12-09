@@ -221,37 +221,23 @@ function render(t) {
   $('scrub').value = t; $('tt').textContent = t.toFixed(2) + ' s';
 }
 
-/* ---------- trilha sonora (sintetizada, sincronizada com a linha do tempo acima) ----------
-   0.16 / 0.32 / 0.48  três sinos ascendentes (Ré, Fá#, Lá), um para cada pétala: a assinatura da marca
-   1.35                o nome "grupo talks" resolve o acorde (Ré maior), com pad e sub
-   2.35–3.10           riser de ar até o círculo vermelho, impacto grave quando cobre a tela
-   3.20–fim            base quente; cliques leves a cada palavra do título; sino quando entra o tracinho */
-const NT = Motor.NOTA;
-function montarTrilha(S, dur) {
-  const nW = L ? L.words.length : 6, after = 4.3 + nW * .045;
-  [['D5', .16, -.35], ['F#5', .32, .35], ['A5', .48, 0]].forEach(([n, t, p]) => {
-    S.sino(t, NT(n), { g: .2, dur: 1.8, pan: p }); S.pluck(t, NT(n) / 2, { g: .08, dur: .4, pan: p });
-  });
-  S.whoosh(.9, .9, 500, 3200, { g: .07, send: .4 });
-  S.sino(1.35, NT('D6'), { g: .09, dur: 2.2, send: .7 });
-  S.pad(1.2, 3.0, [NT('D3'), NT('A3'), NT('D4'), NT('F#4')], { g: .05, corte: 1600, atk: .4, rel: .9 });
-  S.sub(1.2, 3.0, NT('D2'), { g: .07 });
-  S.whoosh(2.35, .75, 250, 7000, { g: .22, send: .35, pico: .9 });
-  S.impacto(3.08, { g: .75 });
-  S.sino(3.1, NT('D4'), { g: .1, dur: 2.5, send: .6 });
-  S.whoosh(3.1, .75, 5000, 350, { g: .08, pico: .2 });
-  S.pad(3.2, dur, [NT('D3'), NT('A3'), NT('E4'), NT('F#4')], { g: .045, corte: 1100, atk: 1.2, rel: .6 });
-  S.sub(3.2, dur, NT('D2'), { g: .06 });
-  for (let i = 0; i < nW; i++) S.clique(3.92 + i * .045, { g: .05, f: 4200, send: .05, pan: -.3 + .6 * (i / Math.max(1, nW - 1)) });
-  S.sino(after + .05, NT('A5'), { g: .11, dur: 1.6, send: .5 });
-  S.sino(after + .32, NT('D6'), { g: .06, dur: 1.8, send: .6 });
-}
-let trilhaCache = { chave: null, p: null };
+/* ---------- trilha sonora: música "Precision Focus" (assets/musica-abertura.mp3) ----------
+   A faixa tem 8,4 s: cresce de 1 a 5 s e se apaga sozinha perto de 7,2 s. Ela começa junto com o vídeo
+   e é cortada em 7,5 s, com um fade de segurança nos últimos 0,4 s. Resultado em 48 kHz estéreo.  */
+const MUSICA = 'assets/musica-abertura.mp3';
+let trilhaP = null;
 function trilha() {
   if (!$('som').checked) return Promise.resolve(null);
-  const chave = (L ? L.words.length : 0) + '|' + DUR;
-  if (trilhaCache.chave !== chave) trilhaCache = { chave, p: Motor.criarTrilha(DUR, montarTrilha) };
-  return trilhaCache.p;
+  if (!trilhaP) trilhaP = (async () => {
+    const dados = await (await fetch(MUSICA)).arrayBuffer();
+    const sr = 48000, ac = new OfflineAudioContext(2, Math.ceil(DUR * sr), sr);
+    const musica = await ac.decodeAudioData(dados);
+    const src = ac.createBufferSource(); src.buffer = musica;
+    const g = ac.createGain(); g.gain.setValueAtTime(1, 0); g.gain.setValueAtTime(1, DUR - .4); g.gain.linearRampToValueAtTime(0, DUR);
+    src.connect(g); g.connect(ac.destination); src.start(0);
+    return ac.startRendering();
+  })().catch((e) => { trilhaP = null; console.error(e); return null; });
+  return trilhaP;
 }
 
 /* ---------- player ---------- */
