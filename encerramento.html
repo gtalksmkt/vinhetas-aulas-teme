@@ -309,43 +309,25 @@ function capitulos(t) {
   if (lg > 0) { ctx.save(); ctx.globalAlpha = lg; Motor.drawLogo(ctx, W / 2, 920 + (1 - lg) * 30, 92); ctx.restore(); }
 }
 
-/* ---------- trilha sonora (sintetizada, segue os cards montados) ----------
-   fundo        pad grave e calmo o vídeo inteiro
-   0.20 / 0.75  ar subindo com o título "Capítulos" e sino com o tracinho
-   cada livro   "toc" quando o card pousa, folha virando quando tem capa, clique leve a cada capítulo
-   1.45         assinatura da marca (Ré, Fá#, Lá) quando a logo aparece                 */
-const NT = Motor.NOTA;
-/* só a logo: as três notas da marca, uma por pétala, e o acorde resolvendo quando o nome aparece */
-function trilhaLogo(S, dur) {
-  S.pad(0, dur, [NT('D3'), NT('A3'), NT('D4'), NT('F#4')], { g: .04, corte: 1000, atk: 1, rel: .8 });
-  S.sub(0, dur, NT('D2'), { g: .05 });
-  [['D5', .32, -.35], ['F#5', .48, .35], ['A5', .64, 0]].forEach(([n, t, p]) => {
-    S.sino(t, NT(n), { g: .2, dur: 1.8, pan: p }); S.pluck(t, NT(n) / 2, { g: .08, dur: .4, pan: p });
-  });
-  S.whoosh(.9, .85, 500, 3200, { g: .08, send: .4 });
-  S.sino(1.3, NT('D6'), { g: .1, dur: 2.4, send: .7 });
-  S.pad(1.2, dur, [NT('D4'), NT('A4'), NT('F#5')], { g: .018, corte: 2500, atk: .8, rel: .8, send: .7 });
-}
-function montarTrilha(S, dur) {
-  if (MODO === 'logo') return trilhaLogo(S, dur);
-  S.pad(0, dur, [NT('D3'), NT('A3'), NT('D4'), NT('E4')], { g: .04, corte: 900, atk: 1.4, rel: .8 });
-  S.sub(0, dur, NT('D2'), { g: .05 });
-  S.whoosh(.2, .7, 400, 3000, { g: .1 });
-  S.sino(.75, NT('A5'), { g: .08, dur: 1.4 });
-  CARDS.forEach((c, i) => {
-    const t0 = .8 + i * .22, pan = CARDS.length > 1 ? -.4 + .8 * i / (CARDS.length - 1) : 0;
-    S.toc(t0 + .12, { g: .32, pan });
-    if (c.l.capa) { S.folha(t0 + .2, { pan }); S.clique(t0 + .5, { g: .12, f: 3000, pan }); }
-    S.clique(t0 + .3, { g: .1, f: 3600, pan });
-    c.caps.forEach((_, j) => S.clique(t0 + .5 + j * .09, { g: .14, f: 3400 - (j % 6) * 150, pan }));
-  });
-  [['D5', 1.45], ['F#5', 1.57], ['A5', 1.69]].forEach(([n, t]) => S.sino(t, NT(n), { g: .13, dur: 1.6 }));
-}
-let trilhaCache = { chave: null, p: null };
+/* ---------- trilha sonora: música "Precision Focus" de encerramento (assets/musica-encerramento.mp3) ----------
+   Vale para as duas versões (com capítulos e só a logo). A faixa tem 34,7 s: começa junto com o vídeo
+   e termina com fade out nos últimos segundos (20% da duração, entre 1 e 2 s). Resultado em 48 kHz estéreo. */
+const MUSICA = 'assets/musica-encerramento.mp3';
+let musicaDados = null, trilhaCache = { chave: null, p: null };
 function trilha() {
   if (!$('som').checked) return Promise.resolve(null);
-  const chave = MODO + '|' + DUR + '|' + CARDS.map((c) => (c.l.capa ? 'c' : '') + c.caps.length).join(',');
-  if (trilhaCache.chave !== chave) trilhaCache = { chave, p: Motor.criarTrilha(DUR, montarTrilha) };
+  const dur = DUR;
+  if (trilhaCache.chave !== dur) trilhaCache = { chave: dur, p: (async () => {
+    musicaDados = musicaDados || await (await fetch(MUSICA)).arrayBuffer();
+    const sr = 48000, ac = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
+    const musica = await ac.decodeAudioData(musicaDados.slice(0));
+    const src = ac.createBufferSource(); src.buffer = musica;
+    const fade = Math.min(2, Math.max(1, dur * .2));
+    const g = ac.createGain(); g.gain.setValueAtTime(1, 0); g.gain.setValueAtTime(1, dur - fade);
+    g.gain.exponentialRampToValueAtTime(.001, dur - .02); g.gain.linearRampToValueAtTime(0, dur);
+    src.connect(g); g.connect(ac.destination); src.start(0);
+    return ac.startRendering();
+  })().catch((e) => { trilhaCache = { chave: null, p: null }; console.error(e); return null; }) };
   return trilhaCache.p;
 }
 
