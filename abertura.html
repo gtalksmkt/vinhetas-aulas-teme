@@ -65,7 +65,7 @@ const q = new URLSearchParams(location.search);
 /* versão do curso: ?curso=tep → Preparatório TEP (Ped Talks, azul #0074F2); padrão → TEME (Emergency Talks, vermelho) */
 const TEP = q.get('curso') === 'tep';
 const T = TEP
-  ? { nome: 'TEP', c: '#0074F2', pet: '#0074F2', rgb: '0,116,242', hi: '0,178,255', dk: '#00338A', dkRgb: '0,51,138', logo: 'assets/pedtalks.png', lw: 205, lh: 100, ih: 92, bg: 400 }
+  ? { nome: 'TEP', c: '#0074F2', pet: '#EC1627', rgb: '0,116,242', hi: '0,178,255', dk: '#00338A', dkRgb: '0,51,138', logo: 'assets/pedtalks.png', lw: 205, lh: 100, ih: 92, bg: 400 }
   : { nome: 'TEME', c: '#F51627', pet: '#EC1627', rgb: '245,22,39', hi: '255,103,0', dk: '#A50216', dkRgb: '165,2,22', logo: 'assets/emergency.svg', lw: 590.399, lh: 192.2, ih: 58, bg: 330 };
 if (TEP) { document.documentElement.classList.add('tep'); document.title = document.title.replace('TEME', 'TEP'); document.getElementById('curso').textContent = 'TEP'; }
 if (q.has('shot')) document.documentElement.classList.add('shot');
@@ -148,7 +148,7 @@ function render(t) {
 
   /* brilho vermelho */
   const ga = (1 - prog(t, 2.6, 3.0)) * eOut(prog(t, 0, .8));
-  if (ga > 0) { ctx.globalAlpha = ga; ellipseGrad(W / 2, H / 2, W * .6 * .7, H * .7 * .7, [[0, `rgba(${T.rgb},.22)`], [1, `rgba(${T.rgb},0)`]]); ctx.globalAlpha = 1; }
+  if (ga > 0) { ctx.globalAlpha = ga; ellipseGrad(W / 2, H / 2, W * .6 * .7, H * .7 * .7, [[0, `rgba(245,22,39,.22)`], [1, `rgba(245,22,39,0)`]]); ctx.globalAlpha = 1; }
 
   /* Cena 1 — logo */
   const out = prog(t, 2.55, 2.95);
