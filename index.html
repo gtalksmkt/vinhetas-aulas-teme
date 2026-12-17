@@ -2,13 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Vinhetas de aula · Preparatório TEME</title>
+<title>Vinhetas de aula · Preparatório TEME e TEP</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 @font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Medium.otf);font-weight:500}
 @font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Bold.otf);font-weight:700}
 @font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Black.otf);font-weight:900}
 *{box-sizing:border-box;margin:0}
+:root,.sec{--c:#F51627;--hi:255,103,0;--dk:#A50216;--dkrgb:165,2,22;--rgb:245,22,39}
+.sec.tep{--c:#0074F2;--hi:0,178,255;--dk:#00338A;--dkrgb:0,51,138;--rgb:0,116,242}
+h2.curso{font-weight:900;font-size:26px;letter-spacing:-.025em;color:#fff;margin-top:48px;display:flex;align-items:center;gap:12px}
+h2.curso i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+h2.curso span{font-weight:500;font-size:15px;color:#9a9a9a;letter-spacing:0}
 body{min-height:100vh;background:#111;color:#eee;font-family:LG,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:56px 20px}
 main{width:min(100%,980px)}
 .top{display:flex;align-items:center;gap:16px}
@@ -16,13 +21,13 @@ h1{font-weight:900;font-size:40px;letter-spacing:-.03em;color:#fff;margin-top:34
 p.sub{color:#9a9a9a;font-size:17px;margin-top:10px;max-width:640px;line-height:1.45}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:40px}
 .card{position:relative;display:block;text-decoration:none;color:#fff;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;overflow:hidden;transition:transform .2s,border-color .2s}
-a.card:hover{transform:translateY(-3px);border-color:#F51627}
+a.card:hover{transform:translateY(-3px);border-color:var(--c)}
 .thumb{aspect-ratio:16/9;position:relative;overflow:hidden;background:#040405}
 .thumb .rc{position:absolute;left:4.7%;top:8.3%;width:34.9%;height:83.3%;border-radius:12px;
-  background:radial-gradient(120% 90% at 0% 0%,rgba(255,103,0,.85) 0%,rgba(255,103,0,0) 55%),radial-gradient(120% 120% at 50% 115%,#A50216 0%,rgba(165,2,22,0) 60%),#F51627}
+  background:radial-gradient(120% 90% at 0% 0%,rgba(var(--hi),.85) 0%,rgba(var(--hi),0) 55%),radial-gradient(120% 120% at 50% 115%,var(--dk) 0%,rgba(var(--dkrgb),0) 60%),var(--c)}
 .thumb .rc b{position:absolute;left:12%;top:16%;font-weight:900;font-size:34px;letter-spacing:-.045em}
 .thumb .ln{position:absolute;left:45%;height:12px;border-radius:3px;background:#fff}
-.thumb .rl{position:absolute;left:45%;height:3px;width:7%;background:#F51627}
+.thumb .rl{position:absolute;left:45%;height:3px;width:7%;background:var(--c)}
 .thumb .bgr{position:absolute;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
 .thumb .bk{position:absolute;top:30%;width:33%;height:44%;border-radius:10px;background:#1f1f21;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:8%;padding:0 6%}
 .thumb .bk i{flex:none;width:26%;height:70%;border-radius:3px;background:#1d4e89}
@@ -32,7 +37,7 @@ a.card:hover{transform:translateY(-3px);border-color:#F51627}
 .body{padding:20px 22px 24px}
 .body h2{font-weight:900;font-size:24px;letter-spacing:-.02em}
 .body p{color:#9a9a9a;font-size:15px;margin-top:6px;line-height:1.45}
-.tag{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:#F51627;color:#fff}
+.tag{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:var(--c);color:#fff}
 .tag.soon{background:#2a2a2a;color:#aaa}
 .card.disabled{cursor:default;opacity:.75}
 footer{margin-top:48px;color:#666;font-size:13px}
@@ -43,9 +48,11 @@ footer{margin-top:48px;color:#666;font-size:13px}
   <div class="top">
     <img src="assets/grupo.svg" alt="Grupo Talks" height="44">
   </div>
-  <h1>Vinhetas de aula · Preparatório TEME</h1>
+  <h1>Vinhetas de aula · Preparatório</h1>
   <p class="sub">Escolha a vinheta, preencha os campos, confira a prévia e exporte o vídeo em MP4 (1920×1080). Funciona no Chrome ou no Edge, no computador.</p>
 
+  <section class="sec">
+  <h2 class="curso"><i></i>Preparatório TEME <span>Emergency Talks · vermelho</span></h2>
   <div class="grid">
     <a class="card" href="abertura.html">
       <span class="tag">Pronto</span>
@@ -65,8 +72,8 @@ footer{margin-top:48px;color:#666;font-size:13px}
     <a class="card" href="encerramento.html">
       <span class="tag">Pronto</span>
       <div class="thumb">
-        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,#ff6700,#F51627 50%,#A50216);opacity:.22"></div>
-        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,#ff6700,#F51627 50%,#A50216);opacity:.22"></div>
+        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
+        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
         <div class="bgr" style="right:6%;top:-8%;width:22%;height:30%"></div>
         <div style="position:absolute;left:0;right:0;top:12%;text-align:center;font-weight:900;font-size:22px;letter-spacing:-.03em">Capítulos</div>
         <div class="bk" style="left:16%"><i></i><span></span></div>
@@ -82,11 +89,11 @@ footer{margin-top:48px;color:#666;font-size:13px}
     <a class="card" href="encerramento.html?modo=logo">
       <span class="tag">Pronto</span>
       <div class="thumb">
-        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,#ff6700,#F51627 50%,#A50216);opacity:.22"></div>
-        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,#ff6700,#F51627 50%,#A50216);opacity:.22"></div>
+        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
+        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
         <div class="bgr" style="right:6%;top:-8%;width:22%;height:30%"></div>
         <div class="bgr" style="left:8%;bottom:-10%;width:20%;height:30%"></div>
-        <div style="position:absolute;inset:0;background:radial-gradient(40% 50% at 50% 50%,rgba(245,22,39,.18),rgba(245,22,39,0))"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(40% 50% at 50% 50%,rgba(var(--rgb),.18),rgba(var(--rgb),0))"></div>
         <img src="assets/grupo.svg" alt="" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48%">
       </div>
       <div class="body">
@@ -95,6 +102,60 @@ footer{margin-top:48px;color:#666;font-size:13px}
       </div>
     </a>
   </div>
+  </section>
+
+  <section class="sec tep">
+  <h2 class="curso"><i></i>Preparatório TEP <span>Ped Talks · azul</span></h2>
+  <div class="grid">
+    <a class="card" href="abertura.html?curso=tep">
+      <span class="tag">Pronto</span>
+      <div class="thumb">
+        <div class="rc"><b>TEP</b></div>
+        <div class="ln" style="top:38%;width:40%"></div>
+        <div class="ln" style="top:47%;width:28%"></div>
+        <div class="rl" style="top:60%"></div>
+        <div class="ln" style="top:66%;width:18%;height:7px;opacity:.6"></div>
+      </div>
+      <div class="body">
+        <h2>Abertura</h2>
+        <p>Marca Grupo Talks e, em seguida, o card TEP com o nome da aula e do professor. 7,5 segundos.</p>
+      </div>
+    </a>
+
+    <a class="card" href="encerramento.html?curso=tep">
+      <span class="tag">Pronto</span>
+      <div class="thumb">
+        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
+        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
+        <div class="bgr" style="right:6%;top:-8%;width:22%;height:30%"></div>
+        <div style="position:absolute;left:0;right:0;top:12%;text-align:center;font-weight:900;font-size:22px;letter-spacing:-.03em">Capítulos</div>
+        <div class="bk" style="left:16%"><i></i><span></span></div>
+        <div class="bk" style="left:51%"><span style="width:60%;margin-left:12%"></span></div>
+        <img src="assets/grupo.svg" alt="" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%);height:9%">
+      </div>
+      <div class="body">
+        <h2>Encerramento</h2>
+        <p>Capítulos para estudar de 1 a 3 livros, com capa opcional, e a logo Grupo Talks. De 8 a 15 segundos.</p>
+      </div>
+    </a>
+
+    <a class="card" href="encerramento.html?modo=logo&curso=tep">
+      <span class="tag">Pronto</span>
+      <div class="thumb">
+        <div class="bgr" style="left:-4%;top:6%;width:26%;height:28%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
+        <div class="bgr" style="right:-4%;bottom:-6%;width:24%;height:38%;background:linear-gradient(135deg,rgb(var(--hi)),var(--c) 50%,var(--dk));opacity:.22"></div>
+        <div class="bgr" style="right:6%;top:-8%;width:22%;height:30%"></div>
+        <div class="bgr" style="left:8%;bottom:-10%;width:20%;height:30%"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(40% 50% at 50% 50%,rgba(var(--rgb),.18),rgba(var(--rgb),0))"></div>
+        <img src="assets/grupo.svg" alt="" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48%">
+      </div>
+      <div class="body">
+        <h2>Encerramento · só a logo</h2>
+        <p>Sem capítulos: a logo Grupo Talks se montando no centro, com os retângulos ao fundo. De 4 a 8 segundos.</p>
+      </div>
+    </a>
+  </div>
+  </section>
   <footer>Grupo Talks · Marketing</footer>
 </main>
 </body>

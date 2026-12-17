@@ -30,9 +30,10 @@
     'M320.026,4.033c6.707,0,11.018,4.894,11.018,12.268c0,7.409-4.362,12.182-11.018,12.182c-6.69,0-11.07-4.773-11.07-12.216C308.956,8.944,313.336,4.033,320.026,4.033 M320.026,25.523c4.363,0,7.083-3.473,7.083-9.222c0-5.663-2.617-9.342-7.083-9.342c-4.431,0-7.118,3.611-7.118,9.308S315.595,25.523,320.026,25.523'
   ].join(' '));
   /* desenha a logo com altura h, centro horizontal em cx e topo em y */
+  M.corPetala = '#EC1627';   /* cor das pétalas; as páginas trocam para azul na versão TEP */
   M.drawLogo = (ctx, cx, y, h) => {
     const s = h / M.LOGO_H; ctx.save(); ctx.translate(cx - M.LOGO_W * s / 2, y); ctx.scale(s, s);
-    ctx.fillStyle = '#EC1627'; M.PETALS.forEach((p) => ctx.fill(p)); ctx.fillStyle = '#fff'; ctx.fill(M.WORD); ctx.restore();
+    ctx.fillStyle = M.corPetala; M.PETALS.forEach((p) => ctx.fill(p)); ctx.fillStyle = '#fff'; ctx.fill(M.WORD); ctx.restore();
   };
 
   /* ---------- MP4 ---------- */

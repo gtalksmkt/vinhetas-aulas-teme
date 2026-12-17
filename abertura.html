@@ -10,6 +10,7 @@
 @font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Bold.otf);font-weight:700}
 @font-face{font-family:LG;src:url(assets/fonts/LinearGrotesk-Black.otf);font-weight:900}
 *{box-sizing:border-box;margin:0}
+html{--c:#F51627}html.tep{--c:#0074F2}.hdfill{fill:var(--c)}
 html,body{background:#111;color:#eee;font-family:LG,system-ui,sans-serif}
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px}
 #cv{width:min(100%,calc((100vh - 270px)*16/9));aspect-ratio:16/9;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#040405;display:block}
@@ -26,19 +27,19 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:
 #ui label{display:flex;flex-direction:column;gap:5px;color:#9a9a9a}
 #ui input{background:#1d1d1d;border:1px solid #333;border-radius:8px;color:#fff;padding:9px 10px;font:inherit;font-size:15px}
 #ui .row{grid-column:1/-1;display:flex;gap:12px;align-items:center}
-#ui button{background:#F51627;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+#ui button{background:var(--c);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
 #ui button.sec{background:#2a2a2a}
-#ui input[type=range]{flex:1;padding:0;accent-color:#F51627}
+#ui input[type=range]{flex:1;padding:0;accent-color:var(--c)}
 #ui .t{font-variant-numeric:tabular-nums;color:#9a9a9a;width:60px;text-align:right}
 #st{grid-column:1/-1;color:#9a9a9a;min-height:18px}
 #ui label.som{flex-direction:row;align-items:center;gap:6px;color:#ccc;font-size:14px;cursor:pointer;white-space:nowrap}
-#ui label.som input{accent-color:#F51627;width:16px;height:16px}
+#ui label.som input{accent-color:var(--c);width:16px;height:16px}
 </style>
 </head>
 <body>
 <header id="hd">
-  <svg viewBox="0 0 167 158" width="30" height="28" aria-hidden="true"><g fill="#EC1627"><path d="M84.305,42.153c0-23.28-18.872-42.152-42.152-42.152c-0.239,0-0.476,0.005-0.713,0.009V0.001H0V41.44h0.009C0.005,41.678,0,41.915,0,42.153c0,23.28,18.873,42.152,42.153,42.152S84.305,65.433,84.305,42.153"/><path d="M124.675,84.305c23.28,0,42.152-18.872,42.152-42.152c0-0.239-0.005-0.476-0.009-0.713h0.009V0h-41.439v0.009C125.15,0.005,124.913,0,124.675,0c-23.28,0-42.152,18.873-42.152,42.153S101.395,84.305,124.675,84.305"/><path d="M41.52,115.243c0,23.28,18.872,42.152,42.152,42.152c0.239,0,0.476-0.005,0.713-0.009v0.009h41.44v-41.439h-0.009c0.004-0.238,0.009-0.475,0.009-0.713c0-23.28-18.873-42.152-42.153-42.152S41.52,91.963,41.52,115.243"/></g></svg>
-  <div style="flex:1"><b>Abertura de aula · Preparatório TEME</b><span>Digite o nome da aula e o professor, confira a prévia e clique em Exportar MP4. Funciona no Chrome ou no Edge, no computador.</span></div>
+  <svg viewBox="0 0 167 158" width="30" height="28" aria-hidden="true"><g class="hdfill"><path d="M84.305,42.153c0-23.28-18.872-42.152-42.152-42.152c-0.239,0-0.476,0.005-0.713,0.009V0.001H0V41.44h0.009C0.005,41.678,0,41.915,0,42.153c0,23.28,18.873,42.152,42.153,42.152S84.305,65.433,84.305,42.153"/><path d="M124.675,84.305c23.28,0,42.152-18.872,42.152-42.152c0-0.239-0.005-0.476-0.009-0.713h0.009V0h-41.439v0.009C125.15,0.005,124.913,0,124.675,0c-23.28,0-42.152,18.873-42.152,42.153S101.395,84.305,124.675,84.305"/><path d="M41.52,115.243c0,23.28,18.872,42.152,42.152,42.152c0.239,0,0.476-0.005,0.713-0.009v0.009h41.44v-41.439h-0.009c0.004-0.238,0.009-0.475,0.009-0.713c0-23.28-18.873-42.152-42.153-42.152S41.52,91.963,41.52,115.243"/></g></svg>
+  <div style="flex:1"><b>Abertura de aula · Preparatório <span id="curso" style="display:inline;font-size:inherit;color:inherit;margin:0">TEME</span></b><span>Digite o nome da aula e o professor, confira a prévia e clique em Exportar MP4. Funciona no Chrome ou no Edge, no computador.</span></div>
   <a href="./" class="voltar">← Menu</a>
 </header>
 <canvas id="cv" width="1920" height="1080"></canvas>
@@ -61,6 +62,12 @@ const W = 1920, H = 1080, FPS = 30, DUR = 7.5;
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const q = new URLSearchParams(location.search);
+/* versão do curso: ?curso=tep → Preparatório TEP (Ped Talks, azul #0074F2); padrão → TEME (Emergency Talks, vermelho) */
+const TEP = q.get('curso') === 'tep';
+const T = TEP
+  ? { nome: 'TEP', c: '#0074F2', pet: '#0074F2', rgb: '0,116,242', hi: '0,178,255', dk: '#00338A', dkRgb: '0,51,138', logo: 'assets/pedtalks.png', lw: 205, lh: 100, ih: 92, bg: 400 }
+  : { nome: 'TEME', c: '#F51627', pet: '#EC1627', rgb: '245,22,39', hi: '255,103,0', dk: '#A50216', dkRgb: '165,2,22', logo: 'assets/emergency.svg', lw: 590.399, lh: 192.2, ih: 58, bg: 330 };
+if (TEP) { document.documentElement.classList.add('tep'); document.title = document.title.replace('TEME', 'TEP'); document.getElementById('curso').textContent = 'TEP'; }
 if (q.has('shot')) document.documentElement.classList.add('shot');
 
 /* ---------- helpers ---------- */
@@ -91,7 +98,7 @@ const WORD = new Path2D([
   'M286.78,27.935V4.581h10.06c5.287,0,8.487,2.788,8.487,7.049c0,4.329-3.354,7.032-8.418,7.032h-6.313v9.273H286.78z M296.327,15.77c3.217,0,5.048-1.471,5.048-4.14c0-2.721-1.78-4.107-5.082-4.107h-5.697v8.247H296.327z',
   'M320.026,4.033c6.707,0,11.018,4.894,11.018,12.268c0,7.409-4.362,12.182-11.018,12.182c-6.69,0-11.07-4.773-11.07-12.216C308.956,8.944,313.336,4.033,320.026,4.033 M320.026,25.523c4.363,0,7.083-3.473,7.083-9.222c0-5.663-2.617-9.342-7.083-9.342c-4.431,0-7.118,3.611-7.118,9.308S315.595,25.523,320.026,25.523'
 ].join(' '));
-const EMERG = new Image(); EMERG.src = 'assets/emergency.svg';
+const EMERG = new Image(); EMERG.src = T.logo;
 
 /* ---------- conteúdo editável ---------- */
 const fields = { iTitulo: 'titulo', iProf: 'prof' };
@@ -141,7 +148,7 @@ function render(t) {
 
   /* brilho vermelho */
   const ga = (1 - prog(t, 2.6, 3.0)) * eOut(prog(t, 0, .8));
-  if (ga > 0) { ctx.globalAlpha = ga; ellipseGrad(W / 2, H / 2, W * .6 * .7, H * .7 * .7, [[0, 'rgba(245,22,39,.22)'], [1, 'rgba(245,22,39,0)']]); ctx.globalAlpha = 1; }
+  if (ga > 0) { ctx.globalAlpha = ga; ellipseGrad(W / 2, H / 2, W * .6 * .7, H * .7 * .7, [[0, `rgba(${T.rgb},.22)`], [1, `rgba(${T.rgb},0)`]]); ctx.globalAlpha = 1; }
 
   /* Cena 1 — logo */
   const out = prog(t, 2.55, 2.95);
@@ -151,7 +158,7 @@ function render(t) {
     const move = eInOut(prog(t, .95, 1.75)), s = lerp(2.3, 1.5, move);
     const cx = lerp(SYM.cx, FULL.cx, move), cy = lerp(SYM.cy, FULL.cy, move);
     ctx.translate(960 - cx * s, 540 - cy * s); ctx.scale(s, s);
-    ctx.fillStyle = '#EC1627';
+    ctx.fillStyle = T.pet;
     PETALS.forEach((pt, i) => {
       const k = prog(t, .12 + i * .16, .62 + i * .16); if (k <= 0) return;
       ctx.save(); ctx.translate(pt.c[0], pt.c[1]); ctx.rotate((1 - eOut(k)) * (i === 1 ? 40 : -40) * Math.PI / 180);
@@ -169,19 +176,19 @@ function render(t) {
     if (t < 3.1) { ctx.beginPath(); ctx.arc(symX, symY, lerp(0, 1500, eExpo(prog(t, 2.55, 3.1))), 0, Math.PI * 2); }
     else { const k = eInOut(prog(t, 3.1, 3.85)); rrect(lerp(0, 90, k), lerp(0, 90, k), lerp(W, 670, k), lerp(H, 900, k), lerp(0, 44, k)); }
     ctx.clip();
-    ctx.fillStyle = '#F51627'; ctx.fillRect(0, 0, W, H);
-    ellipseGrad(0, 0, W * 1.2, H * .9, [[0, 'rgba(255,103,0,.85)'], [.55, 'rgba(255,103,0,0)']]);
-    ellipseGrad(W / 2, H * 1.15, W * 1.2, H * 1.2, [[0, '#A50216'], [.6, 'rgba(165,2,22,0)']]);
+    ctx.fillStyle = T.c; ctx.fillRect(0, 0, W, H);
+    ellipseGrad(0, 0, W * 1.2, H * .9, [[0, `rgba(${T.hi},.85)`], [.55, `rgba(${T.hi},0)`]]);
+    ellipseGrad(W / 2, H * 1.15, W * 1.2, H * 1.2, [[0, T.dk], [.6, `rgba(${T.dkRgb},0)`]]);
     /* "TEME" gigante de fundo, como no portal */
     const bk = eOut(prog(t, 3.3, 4.4));
-    font(900, 330, -.06 * 330); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.textBaseline = 'alphabetic';
+    font(900, T.bg, -.06 * T.bg); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.textBaseline = 'alphabetic';
     /* x = 30: a palavra (≈735 px) cabe quase inteira no card (90–760); o último E aparece e não vira "TEMI" */
-    ctx.fillText('TEME', 30 + (1 - bk) * -120, 1020);
+    ctx.fillText(T.nome, 30 + (1 - bk) * -120, 1020);
     const pk = eOut(prog(t, 3.45, 4.15));
     if (pk > 0) {
       ctx.globalAlpha = pk; ctx.translate(0, (1 - pk) * 50); ctx.fillStyle = '#fff';
       font(700, 26, .22 * 26); ctx.globalAlpha = pk * .85; ctx.fillText('PREPARATÓRIO', 150, 176);
-      ctx.globalAlpha = pk; font(900, 170, -.045 * 170); ctx.fillText('TEME', 144, 318);
+      ctx.globalAlpha = pk; font(900, 170, -.045 * 170); ctx.fillText(T.nome, 144, 318);
     }
     ctx.restore();
   }
@@ -197,7 +204,7 @@ function render(t) {
     }
     const after = 4.3 + L.words.length * .045;
     const bar = eOut(prog(t, after, after + .5));
-    if (bar > 0) { ctx.fillStyle = '#F51627'; ctx.fillRect(860, L.barY, 120 * bar, 4); }
+    if (bar > 0) { ctx.fillStyle = T.c; ctx.fillRect(860, L.barY, 120 * bar, 4); }
     const pr = eOut(prog(t, after + .1, after + .6));
     if (pr > 0 && L.prof) {
       ctx.save(); ctx.globalAlpha = pr; const y = L.profY + 30 + (1 - pr) * 20;
@@ -208,7 +215,7 @@ function render(t) {
     const sg = eOut(prog(t, after + .25, after + .8));
     if (sg > 0) {
       ctx.save(); ctx.globalAlpha = sg;
-      const ih = 58, iw = ih * 590.399 / 192.2, ix = W - 120 - iw, iy = H - 84 - ih;
+      const ih = T.ih, iw = ih * T.lw / T.lh, ix = W - 120 - iw, iy = H - 84 - ih;
       if (EMERG.complete) ctx.drawImage(EMERG, ix, iy, iw, ih);
       font(500, 22, .16 * 22); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.textAlign = 'right';
       ctx.fillText('UM CURSO', ix - 26 + .16 * 22, iy + ih / 2 + 8); ctx.textAlign = 'left';
@@ -255,7 +262,7 @@ window.renderAt = (t) => { player.parar(); player.T = t; render(t); };
 /* ---------- exportação (motor comum: H.264 + AAC) ---------- */
 async function exportar({ baixar = true } = {}) {
   if (busy) return; player.parar();
-  const nome = `vinheta-teme-${Motor.slug($('iTitulo').value).slice(0, 60) || 'aula'}.mp4`;
+  const nome = `vinheta-${T.nome.toLowerCase()}-${Motor.slug($('iTitulo').value).slice(0, 60) || 'aula'}.mp4`;
   const st = $('st');
   busy = true; $('rec').disabled = true;
   try {

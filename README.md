@@ -1,6 +1,6 @@
 # Vinhetas de aula · Preparatório TEME
 
-Site para criar as vinhetas de vídeo das aulas do Preparatório TEME (Grupo Talks / Emergency Talks).
+Site para criar as vinhetas de vídeo das aulas do Preparatório TEME (Emergency Talks, vermelho) e do Preparatório TEP (Ped Talks, azul #0074F2).
 
 **Acesse:** https://gtalksmkt.github.io/vinhetas-aulas-teme/
 
@@ -19,3 +19,8 @@ O vídeo é gerado no próprio navegador: nada é enviado para servidores.
 O código comum (logo em vetor, animações e exportação MP4) fica em `assets/motor.js`.
 
 Também dá para abrir a abertura já preenchida pelo link: `abertura.html?titulo=Nome%20da%20aula&prof=Dra.%20Fulana`.
+
+## Versão TEP (Ped Talks)
+Mesma música e mesma animação, em azul `#0074F2`, com o nome **TEP** no lugar de TEME e, no fim da abertura, "UM CURSO" + logo da Ped Talks (`assets/pedtalks.png`). No menu, use a seção "Preparatório TEP", ou abra direto:
+- `abertura.html?curso=tep`
+- `encerramento.html?curso=tep` (e `encerramento.html?modo=logo&curso=tep` para só a logo)
